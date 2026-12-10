@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.next/
+coverage/
+.turbo/
+.env
+.env.*
+!.env.example
+*.log
+.pgdata/
+.DS_Store
+
+.storage/
+.resident-dev.log
+.admin-dev.log
+
+# Generated during builds
+*.tsbuildinfo
+packages/db/src/generated/
+# Vercel CLI project links
+.vercel/

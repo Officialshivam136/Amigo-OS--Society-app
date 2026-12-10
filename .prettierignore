@@ -1,0 +1,14 @@
+node_modules
+dist
+.next
+pnpm-lock.yaml
+packages/db/prisma/migrations
+*.md
+.pgdata
+.pg-dev.log
+.api-dev.log
+**/generated
+next-env.d.ts
+.storage
+.resident-dev.log
+.admin-dev.log

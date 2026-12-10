@@ -1,0 +1,32 @@
+{
+  "name": "@amigo/web-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared web plumbing: httpOnly-cookie session layer (server) and API client + login form (client).",
+  "exports": {
+    "./server": "./src/server.ts",
+    "./client": "./src/client.tsx",
+    "./complaints": "./src/complaints.tsx",
+    "./push": "./src/push.tsx",
+    "./parking": "./src/parking.tsx",
+    "./neighbour": "./src/neighbour.tsx",
+    "./services": "./src/services.tsx",
+    "./boot": "./src/boot.ts",
+    "./security-headers": "./src/security-headers.ts",
+    "./install": "./src/install.tsx"
+  },
+  "peerDependencies": {
+    "next": "^16",
+    "react": "^19"
+  },
+  "dependencies": {
+    "@amigo/ui": "workspace:*",
+    "@amigo/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "next": "^16",
+    "react": "^19",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm --filter @amigo/api... build",
+  "crons": [{ "path": "/api/v1/internal/jobs/run", "schedule": "30 2 * * *" }]
+}

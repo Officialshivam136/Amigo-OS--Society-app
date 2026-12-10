@@ -1,0 +1,3 @@
+# Keep LF everywhere (Prettier checks for it), including on Windows checkouts.
+* text=auto eol=lf
+*.png binary

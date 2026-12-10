@@ -1,0 +1,1048 @@
+// Amigo OS - MVP schema (Sprint 1 slice: auth, societies, memberships, complaints, notifications, audit)
+//
+// Tenant isolation rules enforced here and in migrations:
+//  1. Every society-owned table has society_id.
+//  2. Cross-table references inside a society use COMPOSITE foreign keys (society_id, x_id) -> (society_id, id),
+//     so the database itself rejects a row that points at another society's data.
+//  3. Row-level security (see migrations/*_row_level_security) filters every query by app.society_id.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum SocietyStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum MembershipRole {
+  SOCIETY_ADMIN
+  RESIDENT
+  MAINTENANCE_STAFF
+  SECURITY
+  PROVIDER
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum FlatStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ASSIGNED
+  IN_PROGRESS
+  ON_HOLD
+  RESOLVED
+  CLOSED
+  REOPENED
+  REJECTED
+}
+
+enum ComplaintPriority {
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum ComplaintLocationType {
+  INSIDE_FLAT
+  COMMON_AREA
+  LIFT
+  PARKING_AREA
+  GARDEN
+  OTHER
+}
+
+enum NeighbourCaseStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ASSIGNED
+  IN_MEDIATION
+  AWAITING_INFO
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum NeighbourCategory {
+  NOISE
+  GARBAGE
+  PET
+  WATER_LEAKAGE
+  COMMON_AREA_MISUSE
+  OTHER
+}
+
+enum Confidentiality {
+  CONFIDENTIAL
+  ANONYMOUS
+}
+
+enum BookingStatus {
+  REQUESTED
+  ASSIGNED
+  ACCEPTED
+  AWAITING_APPROVAL
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CLOSED
+  CANCELLED
+  DISPUTED
+}
+
+enum QuotationStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  SUPERSEDED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum CommentVisibility {
+  RESIDENT_VISIBLE
+  ADMIN_INTERNAL
+}
+
+enum VehicleType {
+  CAR
+  TWO_WHEELER
+  BICYCLE
+  OTHER
+}
+
+enum ActiveStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ParkingReportStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum ParkingCategory {
+  WRONG_PARKING
+  BLOCKED_PARKING
+  UNAUTHORIZED_PARKING
+  VISITOR_PARKING
+  NO_PARKING_ZONE
+  SLOT_DISPUTE
+  VEHICLE_DAMAGE
+  OTHER
+}
+
+enum ContactPreference {
+  IN_APP
+  PHONE_CALL
+}
+
+// ───────────────────────── Platform / identity (global) ─────────────────────────
+
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  mobile          String     @unique // E.164, e.g. +919876543210
+  name            String?
+  email           String?
+  profileImage    String?    @map("profile_image")
+  status          UserStatus @default(ACTIVE)
+  /// Amigo staff. Grants platform operations only, never default access to complaint content.
+  isPlatformAdmin Boolean    @default(false) @map("is_platform_admin")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships             Membership[]
+  approvedMembers         Membership[]             @relation("MembershipApprover")
+  refreshTokens           RefreshToken[]
+  deviceTokens            DeviceToken[]
+  notificationPreferences NotificationPreference[]
+  notifications           Notification[]
+  announcements           Announcement[]
+
+  @@map("users")
+}
+
+model OtpChallenge {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  mobile            String
+  codeHash          String    @map("code_hash") // HMAC of the OTP; the OTP itself is never stored
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  attempts          Int       @default(0)
+  maxAttempts       Int       @default(5) @map("max_attempts")
+  resendAvailableAt DateTime  @map("resend_available_at") @db.Timestamptz(3)
+  consumedAt        DateTime? @map("consumed_at") @db.Timestamptz(3)
+  requestIp         String?   @map("request_ip")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([mobile, createdAt])
+  @@map("otp_challenges")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  /// All tokens descending from one login share a family. Reuse of a rotated token revokes the family.
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  rotatedAt DateTime? @map("rotated_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  userAgent String?   @map("user_agent")
+  ip        String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+/// Which kinds of phone alert a person wants. In-app inbox entries are always kept.
+model NotificationPreference {
+  userId      String   @map("user_id") @db.Uuid
+  category    String
+  pushEnabled Boolean  @default(true) @map("push_enabled")
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category])
+  @@map("notification_preferences")
+}
+
+model DeviceToken {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  /// Web Push: the JSON subscription (endpoint + keys). FCM registration token for native apps later.
+  token      String   @unique
+  platform   String   @default("WEB")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+// ───────────────────────── Tenant root ─────────────────────────
+
+model Society {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  name             String
+  code             String        @unique
+  address          String?
+  city             String?
+  state            String?
+  pincode          String?
+  timezone         String        @default("Asia/Kolkata")
+  status           SocietyStatus @default(ACTIVE)
+  /// Last issued complaint sequence; incremented atomically to produce complaint numbers.
+  complaintSeq     Int           @default(0) @map("complaint_seq")
+  /// Days after RESOLVED during which a resident may reopen. Per-society setting (open product decision).
+  reopenWindowDays Int           @default(7) @map("reopen_window_days")
+  parkingSeq       Int           @default(0) @map("parking_seq")
+  neighbourSeq     Int           @default(0) @map("neighbour_seq")
+  serviceSeq       Int           @default(0) @map("service_seq")
+  /// Close a RESOLVED complaint automatically after this many days without a response. null = wait for the resident or an admin.
+  autoCloseDays    Int?          @map("auto_close_days")
+  /// Per-priority SLA targets overriding the defaults in @amigo/shared. Null = use defaults.
+  slaPolicy        Json?         @map("sla_policy")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships         Membership[]
+  buildings           Building[]
+  flats               Flat[]
+  invitations         Invitation[]
+  complaintCategories ComplaintCategory[]
+  complaints          Complaint[]
+  vehicles            Vehicle[]
+  parkingSlots        ParkingSlot[]
+  parkingReports      ParkingReport[]
+  neighbourCases      NeighbourCase[]
+  serviceCategories   ServiceCategory[]
+  serviceProviders    ServiceProvider[]
+  providerCategories  ProviderCategory[]
+  serviceBookings     ServiceBooking[]
+  quotations          Quotation[]
+  bookingHistory      BookingHistory[]
+  bookingMessages     BookingMessage[]
+  neighbourComments   NeighbourCaseComment[]
+  neighbourHistory    NeighbourCaseHistory[]
+  confidentialAccess  ConfidentialAccessLog[]
+  parkingComments     ParkingReportComment[]
+  parkingHistory      ParkingReportHistory[]
+  complaintComments   ComplaintComment[]
+  complaintHistory    ComplaintStatusHistory[]
+  attachments         Attachment[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  announcements       Announcement[]
+
+  @@map("societies")
+}
+
+model Building {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  societyId String   @map("society_id") @db.Uuid
+  name      String
+  code      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society      Society       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  flats        Flat[]
+  parkingSlots ParkingSlot[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, code])
+  @@map("buildings")
+}
+
+model Flat {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  societyId   String     @map("society_id") @db.Uuid
+  buildingId  String     @map("building_id") @db.Uuid
+  floorNumber Int        @map("floor_number")
+  flatNumber  String     @map("flat_number")
+  status      FlatStatus @default(ACTIVE)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society  Society  @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  building Building @relation(fields: [societyId, buildingId], references: [societyId, id], onDelete: Restrict)
+
+  memberships           Membership[]
+  invitations           Invitation[]
+  complaints            Complaint[]
+  vehicles              Vehicle[]
+  parkingSlots          ParkingSlot[]
+  neighbourSubjectCases NeighbourCase[]  @relation("NeighbourSubject")
+  serviceBookings       ServiceBooking[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, buildingId, flatNumber])
+  @@index([societyId, buildingId])
+  @@map("flats")
+}
+
+model Membership {
+  id                    String           @id @default(uuid(7)) @db.Uuid
+  societyId             String           @map("society_id") @db.Uuid
+  userId                String           @map("user_id") @db.Uuid
+  role                  MembershipRole
+  flatId                String?          @map("flat_id") @db.Uuid
+  /// Resident's relationship to the flat: OWNER, TENANT, FAMILY...
+  relationship          String?
+  status                MembershipStatus @default(PENDING)
+  /// May open confidential neighbour cases. Only ever true for SOCIETY_ADMIN; changed only through the handler endpoints.
+  canHandleConfidential Boolean          @default(false) @map("can_handle_confidential")
+  approvedById          String?          @map("approved_by") @db.Uuid
+  approvedAt            DateTime?        @map("approved_at") @db.Timestamptz(3)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society  Society @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  user     User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  approver User?   @relation("MembershipApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+  flat     Flat?   @relation(fields: [societyId, flatId], references: [societyId, id], onDelete: Restrict)
+
+  residentComplaints Complaint[]      @relation("ComplaintResident")
+  assignedComplaints Complaint[]      @relation("ComplaintAssignee")
+  vehicles           Vehicle[]
+  parkingReports     ParkingReport[]  @relation("ParkingReporter")
+  assignedParking    ParkingReport[]  @relation("ParkingAssignee")
+  neighbourReported  NeighbourCase[]  @relation("NeighbourReporter")
+  neighbourAssigned  NeighbourCase[]  @relation("NeighbourAssignee")
+  serviceProvider    ServiceProvider?
+  residentBookings   ServiceBooking[] @relation("BookingResident")
+
+  @@unique([societyId, id])
+  @@unique([societyId, userId])
+  @@index([userId])
+  @@index([societyId, status])
+  @@map("memberships")
+}
+
+model Invitation {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  societyId   String         @map("society_id") @db.Uuid
+  /// Joining code the resident types in. Globally unique so it identifies the society.
+  code        String         @unique
+  flatId      String?        @map("flat_id") @db.Uuid
+  role        MembershipRole @default(RESIDENT)
+  maxUses     Int            @default(1) @map("max_uses")
+  usedCount   Int            @default(0) @map("used_count")
+  expiresAt   DateTime       @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime?      @map("revoked_at") @db.Timestamptz(3)
+  createdById String?        @map("created_by") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  flat    Flat?   @relation(fields: [societyId, flatId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId])
+  @@map("invitations")
+}
+
+// ───────────────────────── Complaints ─────────────────────────
+
+model ComplaintCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  societyId String   @map("society_id") @db.Uuid
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society    Society     @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  complaints Complaint[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, name])
+  @@map("complaint_categories")
+}
+
+model Complaint {
+  id                   String                @id @default(uuid(7)) @db.Uuid
+  societyId            String                @map("society_id") @db.Uuid
+  /// Human-readable, unique within a society, e.g. CMP-000123
+  complaintNumber      String                @map("complaint_number")
+  residentMembershipId String                @map("resident_membership_id") @db.Uuid
+  flatId               String?               @map("flat_id") @db.Uuid
+  categoryId           String                @map("category_id") @db.Uuid
+  title                String
+  description          String
+  locationType         ComplaintLocationType @map("location_type")
+  locationReference    String?               @map("location_reference")
+  priority             ComplaintPriority     @default(NORMAL)
+  status               ComplaintStatus       @default(SUBMITTED)
+  assigneeMembershipId String?               @map("assignee_membership_id") @db.Uuid
+  preferredAccessAt    DateTime?             @map("preferred_access_at") @db.Timestamptz(3)
+  dueAt                DateTime?             @map("due_at") @db.Timestamptz(3)
+  feedbackRating       Int?                  @map("feedback_rating")
+  feedbackComment      String?               @map("feedback_comment")
+  feedbackAt           DateTime?             @map("feedback_at") @db.Timestamptz(3)
+  resolvedAt           DateTime?             @map("resolved_at") @db.Timestamptz(3)
+  closedAt             DateTime?             @map("closed_at") @db.Timestamptz(3)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society  Society           @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  resident Membership        @relation("ComplaintResident", fields: [societyId, residentMembershipId], references: [societyId, id], onDelete: Restrict)
+  assignee Membership?       @relation("ComplaintAssignee", fields: [societyId, assigneeMembershipId], references: [societyId, id], onDelete: Restrict)
+  flat     Flat?             @relation(fields: [societyId, flatId], references: [societyId, id], onDelete: Restrict)
+  category ComplaintCategory @relation(fields: [societyId, categoryId], references: [societyId, id], onDelete: Restrict)
+
+  comments    ComplaintComment[]
+  history     ComplaintStatusHistory[]
+  attachments Attachment[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, complaintNumber])
+  @@index([societyId, status])
+  @@index([societyId, createdAt])
+  @@index([societyId, residentMembershipId])
+  @@index([societyId, assigneeMembershipId])
+  @@map("complaints")
+}
+
+model ComplaintComment {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  societyId   String            @map("society_id") @db.Uuid
+  complaintId String            @map("complaint_id") @db.Uuid
+  authorId    String            @map("author_id") @db.Uuid
+  body        String
+  /// ADMIN_INTERNAL rows must never be returned by resident-facing queries.
+  visibility  CommentVisibility @default(RESIDENT_VISIBLE)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society   Society   @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  complaint Complaint @relation(fields: [societyId, complaintId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, complaintId, createdAt])
+  @@map("complaint_comments")
+}
+
+model ComplaintStatusHistory {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  societyId   String           @map("society_id") @db.Uuid
+  complaintId String           @map("complaint_id") @db.Uuid
+  fromStatus  ComplaintStatus? @map("from_status")
+  toStatus    ComplaintStatus  @map("to_status")
+  /// null = system (e.g. auto-close job)
+  changedById String?          @map("changed_by") @db.Uuid
+  reason      String?
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society   Society   @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  complaint Complaint @relation(fields: [societyId, complaintId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, complaintId, createdAt])
+  @@map("complaint_status_history")
+}
+
+model Attachment {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  societyId       String   @map("society_id") @db.Uuid
+  complaintId     String?  @map("complaint_id") @db.Uuid
+  parkingReportId String?  @map("parking_report_id") @db.Uuid
+  neighbourCaseId String?  @map("neighbour_case_id") @db.Uuid
+  bookingId       String?  @map("booking_id") @db.Uuid
+  /// Object key in the PRIVATE bucket, always prefixed with the society id.
+  fileKey         String   @unique @map("file_key")
+  fileName        String   @map("file_name")
+  contentType     String   @map("content_type")
+  sizeBytes       Int      @map("size_bytes")
+  uploadedById    String   @map("uploaded_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society       Society         @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  complaint     Complaint?      @relation(fields: [societyId, complaintId], references: [societyId, id], onDelete: Restrict)
+  parkingReport ParkingReport?  @relation(fields: [societyId, parkingReportId], references: [societyId, id], onDelete: Restrict)
+  neighbourCase NeighbourCase?  @relation(fields: [societyId, neighbourCaseId], references: [societyId, id], onDelete: Restrict)
+  booking       ServiceBooking? @relation(fields: [societyId, bookingId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, complaintId])
+  @@index([societyId, parkingReportId])
+  @@index([societyId, neighbourCaseId])
+  @@index([societyId, bookingId])
+  @@map("attachments")
+}
+
+// ───────────────────────── Parking ─────────────────────────
+
+model ParkingSlot {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  societyId      String       @map("society_id") @db.Uuid
+  buildingId     String       @map("building_id") @db.Uuid
+  slotNumber     String       @map("slot_number")
+  /// The flat this slot is allocated to. null = unallocated.
+  assignedFlatId String?      @map("assigned_flat_id") @db.Uuid
+  status         ActiveStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society  Society   @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  building Building  @relation(fields: [societyId, buildingId], references: [societyId, id], onDelete: Restrict)
+  flat     Flat?     @relation(fields: [societyId, assignedFlatId], references: [societyId, id], onDelete: Restrict)
+  vehicles Vehicle[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, buildingId, slotNumber])
+  @@index([societyId, assignedFlatId])
+  @@map("parking_slots")
+}
+
+model Vehicle {
+  id                 String       @id @default(uuid(7)) @db.Uuid
+  societyId          String       @map("society_id") @db.Uuid
+  ownerMembershipId  String       @map("owner_membership_id") @db.Uuid
+  flatId             String?      @map("flat_id") @db.Uuid
+  /// Normalised: upper case, no spaces or dashes.
+  registrationNumber String       @map("registration_number")
+  vehicleType        VehicleType  @map("vehicle_type")
+  makeModel          String?      @map("make_model")
+  colour             String?
+  assignedSlotId     String?      @map("assigned_slot_id") @db.Uuid
+  status             ActiveStatus @default(ACTIVE)
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society Society         @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  owner   Membership      @relation(fields: [societyId, ownerMembershipId], references: [societyId, id], onDelete: Restrict)
+  flat    Flat?           @relation(fields: [societyId, flatId], references: [societyId, id], onDelete: Restrict)
+  slot    ParkingSlot?    @relation(fields: [societyId, assignedSlotId], references: [societyId, id], onDelete: Restrict)
+  reports ParkingReport[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, registrationNumber])
+  /// One vehicle per slot (NULLs are distinct, so unassigned vehicles do not collide).
+  @@unique([societyId, assignedSlotId])
+  @@index([societyId, ownerMembershipId])
+  @@map("vehicles")
+}
+
+model ParkingReport {
+  id                   String              @id @default(uuid(7)) @db.Uuid
+  societyId            String              @map("society_id") @db.Uuid
+  /// Human-readable, unique within a society, e.g. PRK-000012
+  reportNumber         String              @map("report_number")
+  reporterMembershipId String              @map("reporter_membership_id") @db.Uuid
+  category             ParkingCategory
+  location             String
+  /// A registered vehicle, when the reporter picked one.
+  vehicleId            String?             @map("vehicle_id") @db.Uuid
+  /// What the reporter typed for a vehicle that is not registered (normalised).
+  vehicleRegistration  String?             @map("vehicle_registration")
+  description          String
+  contactPreference    ContactPreference   @default(IN_APP) @map("contact_preference")
+  status               ParkingReportStatus @default(SUBMITTED)
+  assigneeMembershipId String?             @map("assignee_membership_id") @db.Uuid
+  /// Recorded by the investigator when resolving.
+  findings             String?
+  resolvedAt           DateTime?           @map("resolved_at") @db.Timestamptz(3)
+  closedAt             DateTime?           @map("closed_at") @db.Timestamptz(3)
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society  Society     @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  reporter Membership  @relation("ParkingReporter", fields: [societyId, reporterMembershipId], references: [societyId, id], onDelete: Restrict)
+  assignee Membership? @relation("ParkingAssignee", fields: [societyId, assigneeMembershipId], references: [societyId, id], onDelete: Restrict)
+  vehicle  Vehicle?    @relation(fields: [societyId, vehicleId], references: [societyId, id], onDelete: Restrict)
+
+  comments    ParkingReportComment[]
+  history     ParkingReportHistory[]
+  attachments Attachment[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, reportNumber])
+  @@index([societyId, status])
+  @@index([societyId, reporterMembershipId])
+  @@index([societyId, assigneeMembershipId])
+  @@map("parking_reports")
+}
+
+model ParkingReportComment {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  societyId  String            @map("society_id") @db.Uuid
+  reportId   String            @map("report_id") @db.Uuid
+  authorId   String            @map("author_id") @db.Uuid
+  body       String
+  /// ADMIN_INTERNAL = observations by admin/security that the reporter must never see.
+  visibility CommentVisibility @default(RESIDENT_VISIBLE)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  report  ParkingReport @relation(fields: [societyId, reportId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, reportId, createdAt])
+  @@map("parking_report_comments")
+}
+
+model ParkingReportHistory {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  societyId   String               @map("society_id") @db.Uuid
+  reportId    String               @map("report_id") @db.Uuid
+  fromStatus  ParkingReportStatus? @map("from_status")
+  toStatus    ParkingReportStatus  @map("to_status")
+  changedById String?              @map("changed_by") @db.Uuid
+  reason      String?
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  report  ParkingReport @relation(fields: [societyId, reportId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, reportId, createdAt])
+  @@map("parking_report_history")
+}
+
+// ───────────────────────── Notifications, audit, idempotency ─────────────────────────
+
+model Notification {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  societyId     String    @map("society_id") @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  type          String
+  title         String
+  message       String
+  referenceType String?   @map("reference_type")
+  referenceId   String?   @map("reference_id") @db.Uuid
+  /// Prevents duplicate notifications for the same event.
+  dedupeKey     String?   @map("dedupe_key")
+  readAt        DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Phone-alert delivery state: PENDING -> SENT | SKIPPED (no device / opted out) | FAILED (gave up).
+  pushStatus    String    @default("PENDING") @map("push_status")
+  pushAttempts  Int       @default(0) @map("push_attempts")
+  pushNextAt    DateTime? @map("push_next_at") @db.Timestamptz(3)
+  pushError     String?   @map("push_error")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([pushStatus, pushNextAt])
+  @@index([societyId, userId, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  societyId  String?  @map("society_id") @db.Uuid
+  /// null = system
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  /// Previous/new values for sensitive changes. Never put confidential complaint text or secrets here.
+  before     Json?
+  after      Json?
+  requestId  String?  @map("request_id")
+  ip         String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society? @relation(fields: [societyId], references: [id], onDelete: Restrict)
+
+  @@index([societyId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  key            String
+  requestHash    String   @map("request_hash")
+  responseStatus Int      @map("response_status")
+  responseBody   Json     @map("response_body")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@unique([userId, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+/// Sliding-window rate limiting shared by all API instances (OTP requests, invitation-code guessing).
+/// Swap for Redis later behind RateLimiterService without touching callers.
+model RateLimitEvent {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  bucket    String
+  key       String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([bucket, key, createdAt])
+  @@index([createdAt])
+  @@map("rate_limit_events")
+}
+
+// ───────────────────────── Confidential neighbour complaints ─────────────────────────
+// Separate tables, separate module, separate access rules from ordinary complaints.
+
+model NeighbourCase {
+  id                   String              @id @default(uuid(7)) @db.Uuid
+  societyId            String              @map("society_id") @db.Uuid
+  /// Human-readable, unique within a society, e.g. NBR-000012
+  caseNumber           String              @map("case_number")
+  reporterMembershipId String              @map("reporter_membership_id") @db.Uuid
+  category             NeighbourCategory
+  /// The flat the concern is about, where the reporter knows it. Never shown to the residents of that flat.
+  subjectFlatId        String?             @map("subject_flat_id") @db.Uuid
+  locationNote         String?             @map("location_note")
+  description          String
+  confidentiality      Confidentiality     @default(CONFIDENTIAL)
+  status               NeighbourCaseStatus @default(SUBMITTED)
+  /// The case handler (mediator) responsible. null = still in the intake queue.
+  assigneeMembershipId String?             @map("assignee_membership_id") @db.Uuid
+  resolution           String?
+  resolvedAt           DateTime?           @map("resolved_at") @db.Timestamptz(3)
+  closedAt             DateTime?           @map("closed_at") @db.Timestamptz(3)
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society     Society     @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  reporter    Membership  @relation("NeighbourReporter", fields: [societyId, reporterMembershipId], references: [societyId, id], onDelete: Restrict)
+  assignee    Membership? @relation("NeighbourAssignee", fields: [societyId, assigneeMembershipId], references: [societyId, id], onDelete: Restrict)
+  subjectFlat Flat?       @relation("NeighbourSubject", fields: [societyId, subjectFlatId], references: [societyId, id], onDelete: Restrict)
+
+  comments    NeighbourCaseComment[]
+  history     NeighbourCaseHistory[]
+  attachments Attachment[]
+  access      ConfidentialAccessLog[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, caseNumber])
+  @@index([societyId, status])
+  @@index([societyId, reporterMembershipId])
+  @@index([societyId, assigneeMembershipId])
+  @@map("neighbour_cases")
+}
+
+model NeighbourCaseComment {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  societyId  String            @map("society_id") @db.Uuid
+  caseId     String            @map("case_id") @db.Uuid
+  authorId   String            @map("author_id") @db.Uuid
+  body       String
+  /// ADMIN_INTERNAL = mediation notes between handlers; the reporter never sees them.
+  visibility CommentVisibility @default(RESIDENT_VISIBLE)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  case    NeighbourCase @relation(fields: [societyId, caseId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, caseId, createdAt])
+  @@map("neighbour_case_comments")
+}
+
+model NeighbourCaseHistory {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  societyId   String               @map("society_id") @db.Uuid
+  caseId      String               @map("case_id") @db.Uuid
+  fromStatus  NeighbourCaseStatus? @map("from_status")
+  toStatus    NeighbourCaseStatus  @map("to_status")
+  changedById String?              @map("changed_by") @db.Uuid
+  reason      String?
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  case    NeighbourCase @relation(fields: [societyId, caseId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, caseId, createdAt])
+  @@map("neighbour_case_history")
+}
+
+/// Who looked at a confidential case, and when. Append-only. Records ids and actions, never case content.
+model ConfidentialAccessLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  societyId   String   @map("society_id") @db.Uuid
+  /// null for queue listings, which are not about one case.
+  caseId      String?  @map("case_id") @db.Uuid
+  actorUserId String   @map("actor_user_id") @db.Uuid
+  /// REPORTER or HANDLER, as acting on this case.
+  actorKind   String   @map("actor_kind")
+  action      String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society        @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  case    NeighbourCase? @relation(fields: [societyId, caseId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, caseId, createdAt])
+  @@map("confidential_access_log")
+}
+
+// ───────────────────────── Home services ─────────────────────────
+
+model ServiceCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  societyId String   @map("society_id") @db.Uuid
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Restrict)
+
+  providers ProviderCategory[]
+  bookings  ServiceBooking[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, name])
+  @@map("service_categories")
+}
+
+/// A society-approved service business. Its person logs in through a PROVIDER membership in the same society.
+model ServiceProvider {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  societyId          String             @map("society_id") @db.Uuid
+  membershipId       String             @map("membership_id") @db.Uuid
+  businessName       String             @map("business_name")
+  contactName        String             @map("contact_name")
+  /// Where the provider works, in plain words (for example "Tower A and B, Sector 12").
+  coverageNote       String?            @map("coverage_note")
+  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
+  verificationNote   String?            @map("verification_note")
+  verifiedAt         DateTime?          @map("verified_at") @db.Timestamptz(3)
+  verifiedById       String?            @map("verified_by") @db.Uuid
+  /// Only ACTIVE and VERIFIED providers can be assigned work.
+  activeStatus       ActiveStatus       @default(INACTIVE) @map("active_status")
+  /// The provider switches this off when they cannot take new jobs.
+  isAvailable        Boolean            @default(true) @map("is_available")
+  availabilityNote   String?            @map("availability_note")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society    Society    @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  membership Membership @relation(fields: [societyId, membershipId], references: [societyId, id], onDelete: Restrict)
+
+  categories ProviderCategory[]
+  bookings   ServiceBooking[]
+  quotations Quotation[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, membershipId])
+  @@index([societyId, activeStatus])
+  @@map("service_providers")
+}
+
+model ProviderCategory {
+  id         String @id @default(uuid(7)) @db.Uuid
+  societyId  String @map("society_id") @db.Uuid
+  providerId String @map("provider_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  society  Society         @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  provider ServiceProvider @relation(fields: [societyId, providerId], references: [societyId, id], onDelete: Restrict)
+  category ServiceCategory @relation(fields: [societyId, categoryId], references: [societyId, id], onDelete: Restrict)
+
+  @@unique([providerId, categoryId])
+  @@index([societyId, categoryId])
+  @@map("provider_categories")
+}
+
+/// One row owns the lifecycle from the resident's request to the closed job (plan: requests merged into bookings).
+model ServiceBooking {
+  id                   String        @id @default(uuid(7)) @db.Uuid
+  societyId            String        @map("society_id") @db.Uuid
+  /// Human-readable, unique within a society, e.g. SRV-000012
+  bookingNumber        String        @map("booking_number")
+  residentMembershipId String        @map("resident_membership_id") @db.Uuid
+  flatId               String        @map("flat_id") @db.Uuid
+  categoryId           String        @map("category_id") @db.Uuid
+  /// The provider currently holding the job. null until assigned, and again after a rejection.
+  providerId           String?       @map("provider_id") @db.Uuid
+  description          String
+  preferredDate        DateTime?     @map("preferred_date") @db.Date
+  preferredWindow      String?       @map("preferred_window")
+  accessInstructions   String?       @map("access_instructions")
+  status               BookingStatus @default(REQUESTED)
+  /// Counts quotations ever submitted; used to make resubmissions race-safe.
+  quotationSeq         Int           @default(0) @map("quotation_seq")
+  /// The quotation the resident approved. It never changes after approval; a revision replaces it only when approved.
+  approvedQuotationId  String?       @map("approved_quotation_id") @db.Uuid
+  completionNotes      String?       @map("completion_notes")
+  completedAt          DateTime?     @map("completed_at") @db.Timestamptz(3)
+  closedAt             DateTime?     @map("closed_at") @db.Timestamptz(3)
+  cancelledAt          DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  feedbackRating       Int?          @map("feedback_rating")
+  feedbackComment      String?       @map("feedback_comment")
+  feedbackAt           DateTime?     @map("feedback_at") @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society           Society          @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  resident          Membership       @relation("BookingResident", fields: [societyId, residentMembershipId], references: [societyId, id], onDelete: Restrict)
+  flat              Flat             @relation(fields: [societyId, flatId], references: [societyId, id], onDelete: Restrict)
+  category          ServiceCategory  @relation(fields: [societyId, categoryId], references: [societyId, id], onDelete: Restrict)
+  provider          ServiceProvider? @relation(fields: [societyId, providerId], references: [societyId, id], onDelete: Restrict)
+  approvedQuotation Quotation?       @relation("ApprovedQuotation", fields: [societyId, approvedQuotationId], references: [societyId, id], onDelete: Restrict)
+
+  quotations  Quotation[]      @relation("BookingQuotations")
+  history     BookingHistory[]
+  messages    BookingMessage[]
+  attachments Attachment[]
+
+  @@unique([societyId, id])
+  @@unique([societyId, bookingNumber])
+  @@index([societyId, status])
+  @@index([societyId, residentMembershipId])
+  @@index([societyId, providerId])
+  @@map("service_bookings")
+}
+
+/// Amounts are whole paise (1 rupee = 100 paise). Once approved, a quotation can never change.
+model Quotation {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  societyId     String          @map("society_id") @db.Uuid
+  bookingId     String          @map("booking_id") @db.Uuid
+  providerId    String          @map("provider_id") @db.Uuid
+  version       Int
+  labourPaise   BigInt          @map("labour_paise")
+  materialPaise BigInt          @map("material_paise")
+  taxPaise      BigInt          @map("tax_paise")
+  totalPaise    BigInt          @map("total_paise")
+  notes         String?
+  validUntil    DateTime        @map("valid_until") @db.Timestamptz(3)
+  status        QuotationStatus @default(SUBMITTED)
+  decidedAt     DateTime?       @map("decided_at") @db.Timestamptz(3)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society  Society         @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  booking  ServiceBooking  @relation("BookingQuotations", fields: [societyId, bookingId], references: [societyId, id], onDelete: Restrict)
+  provider ServiceProvider @relation(fields: [societyId, providerId], references: [societyId, id], onDelete: Restrict)
+
+  approvedFor ServiceBooking[] @relation("ApprovedQuotation")
+
+  @@unique([societyId, id])
+  @@unique([bookingId, version])
+  @@index([societyId, bookingId])
+  @@map("quotations")
+}
+
+model BookingHistory {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  societyId   String         @map("society_id") @db.Uuid
+  bookingId   String         @map("booking_id") @db.Uuid
+  fromStatus  BookingStatus? @map("from_status")
+  toStatus    BookingStatus  @map("to_status")
+  changedById String?        @map("changed_by") @db.Uuid
+  reason      String?
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society        @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  booking ServiceBooking @relation(fields: [societyId, bookingId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, bookingId, createdAt])
+  @@map("booking_history")
+}
+
+/// Messages between the resident, the assigned provider and the office, for example a request for clarification.
+model BookingMessage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  societyId String   @map("society_id") @db.Uuid
+  bookingId String   @map("booking_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  society Society        @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  booking ServiceBooking @relation(fields: [societyId, bookingId], references: [societyId, id], onDelete: Restrict)
+
+  @@index([societyId, bookingId, createdAt])
+  @@map("booking_messages")
+}
+
+/// A notice from the society office to everyone who lives there.
+model Announcement {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  societyId   String    @map("society_id") @db.Uuid
+  authorId    String    @map("author_id") @db.Uuid
+  title       String
+  body        String
+  /// Kept at the top of the notice board until it ends or is withdrawn.
+  important   Boolean   @default(false)
+  /// After this moment it is no longer shown to residents. null = until withdrawn.
+  expiresAt   DateTime? @map("expires_at") @db.Timestamptz(3)
+  withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@unique([societyId, id])
+  @@index([societyId, createdAt])
+  @@map("announcements")
+}

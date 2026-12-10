@@ -1,0 +1,223 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useRef, useState, type FormEvent } from 'react';
+import { EMERGENCY_NOTICE, type ComplaintPriority } from '@amigo/shared';
+import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/ui';
+import { ApiError, api, useApi } from '@amigo/web-core/client';
+import {
+  LOCATION_LABEL,
+  UploadPicker,
+  useActiveMembership,
+  useUploads,
+} from '@amigo/web-core/complaints';
+
+const PRIORITIES: { value: ComplaintPriority; label: string }[] = [
+  { value: 'NORMAL', label: 'Normal' },
+  { value: 'HIGH', label: 'High' },
+  { value: 'URGENT', label: 'Urgent' },
+];
+
+interface Category {
+  id: string;
+  name: string;
+}
+interface Created {
+  id: string;
+  complaint_number: string;
+  emergency_notice?: string;
+}
+
+export function ReportForm() {
+  const router = useRouter();
+  const { me, societyId, current } = useActiveMembership(['RESIDENT']);
+  const categories = useApi(
+    () =>
+      societyId ? api.get<Category[]>('/complaint-categories', societyId) : Promise.resolve([]),
+    [societyId],
+  );
+  const uploads = useUploads(societyId);
+
+  const hasFlat = !!current?.membership.flat;
+  const [categoryId, setCategoryId] = useState('');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [location, setLocation] = useState<string>('');
+  const [locationRef, setLocationRef] = useState('');
+  const [priority, setPriority] = useState<ComplaintPriority>('NORMAL');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<Created | null>(null);
+  // One key per form fill: if the network drops after the server saved it, retrying returns the same complaint.
+  const idemKey = useRef<string>(crypto.randomUUID());
+
+  if (me.loading || categories.loading)
+    return (
+      <div className="page">
+        <Spinner />
+      </div>
+    );
+  if (me.error)
+    return (
+      <div className="page">
+        <Notice tone="error">{me.error.message}</Notice>
+      </div>
+    );
+  if (!societyId) {
+    return (
+      <div className="page stack">
+        <h1>Report a problem</h1>
+        <Notice tone="info">
+          You can report problems once your society office approves your request to join.
+        </Notice>
+        <Link className="btn secondary block" href="/">
+          Back
+        </Link>
+      </div>
+    );
+  }
+
+  const locationValue = location || (hasFlat ? 'INSIDE_FLAT' : 'COMMON_AREA');
+  const valid =
+    categoryId && title.trim().length >= 3 && description.trim().length >= 5 && !uploads.busy;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await api.post<Created>(
+        '/complaints',
+        {
+          category_id: categoryId,
+          title: title.trim(),
+          description: description.trim(),
+          location_type: locationValue,
+          ...(locationRef.trim() ? { location_reference: locationRef.trim() } : {}),
+          priority,
+          ...(uploads.ids.length ? { attachment_ids: uploads.ids } : {}),
+        },
+        societyId,
+        { 'idempotency-key': idemKey.current },
+      );
+      setDone(created);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not send your report. Please check your connection and try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="page stack">
+        <Notice tone="ok">
+          <strong>Your report was sent.</strong>
+          <div>Reference: {done.complaint_number}</div>
+          <div>Your society office will review it and you will get an update here.</div>
+        </Notice>
+        {done.emergency_notice && <Notice tone="warn">{done.emergency_notice}</Notice>}
+        <Button block onClick={() => router.push(`/requests/${done.id}`)}>
+          View my request
+        </Button>
+        <Link className="btn secondary block" href="/">
+          Back to home
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form className="page stack" onSubmit={submit} noValidate>
+      <div>
+        <h1>Report a problem</h1>
+        <p className="muted">Tell us what is wrong. Photos help a lot.</p>
+      </div>
+
+      <Field label="What kind of problem is it?">
+        <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
+          <option value="">Choose a category</option>
+          {(categories.data ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+
+      <Field label="Short title" hint="(for example: Water leaking from ceiling)">
+        <TextInput value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+      </Field>
+
+      <Field label="Describe the problem">
+        <textarea
+          className="input"
+          rows={4}
+          maxLength={2000}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </Field>
+
+      <Field label="Where is it?">
+        <Select value={locationValue} onChange={(e) => setLocation(e.target.value)}>
+          {Object.entries(LOCATION_LABEL)
+            .filter(([k]) => k !== 'INSIDE_FLAT' || hasFlat)
+            .map(([k, label]) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+        </Select>
+      </Field>
+
+      {locationValue !== 'INSIDE_FLAT' && (
+        <Field label="Which place exactly?" hint="(optional, e.g. Tower B lift 2)">
+          <TextInput
+            value={locationRef}
+            maxLength={120}
+            onChange={(e) => setLocationRef(e.target.value)}
+          />
+        </Field>
+      )}
+
+      <div>
+        <div className="field" style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+          How urgent is it?
+        </div>
+        <div className="priority-group" role="group" aria-label="Urgency">
+          {PRIORITIES.map((p) => (
+            <button
+              key={p.value}
+              type="button"
+              className={p.value === 'URGENT' ? 'urgent' : ''}
+              aria-pressed={priority === p.value}
+              onClick={() => setPriority(p.value)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {priority === 'URGENT' && <Notice tone="warn">{EMERGENCY_NOTICE}</Notice>}
+
+      <Card>
+        <h2>Photos or a short video</h2>
+        <UploadPicker uploads={uploads} />
+      </Card>
+
+      {error && <Notice tone="error">{error}</Notice>}
+      <div className="sticky-actions">
+        <Button block type="submit" disabled={!valid || busy}>
+          {busy ? <Spinner /> : uploads.busy ? 'Uploading photos…' : 'Send report'}
+        </Button>
+      </div>
+    </form>
+  );
+}

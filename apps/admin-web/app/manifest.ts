@@ -1,0 +1,30 @@
+import type { MetadataRoute } from 'next';
+
+const icons = [
+  { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+  { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+  { src: '/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+] satisfies NonNullable<MetadataRoute.Manifest['icons']>;
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'Amigo Society Office',
+    short_name: 'Amigo Office',
+    description:
+      'Run your society: complaints, parking, home services, members, notices and reports.',
+    id: '/',
+    scope: '/',
+    lang: 'en-IN',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#eef3f1',
+    theme_color: '#0a3a36',
+    categories: ['business', 'productivity'],
+    icons,
+    shortcuts: [
+      { name: 'Complaints', url: '/complaints', icons: [icons[0]] },
+      { name: 'Post a notice', url: '/announcements', icons: [icons[0]] },
+      { name: 'Reports', url: '/reports', icons: [icons[0]] },
+    ],
+  };
+}
