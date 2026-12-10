@@ -401,7 +401,7 @@ the schema depends on a version-specific feature.
 ## Not yet verified
 
 - `infra/api.Dockerfile` has not been built (no Docker on the dev machine).
-- CI workflow has not run on GitHub yet (repo is not a git repository yet).
+- (Resolved 10 December 2026: CI now runs on GitHub on every push to main and passed in full: install, migrations, format, lint, typecheck, tests and build.)
 - Real SMS delivery: the MSG91 and Twilio senders are tested against fake servers only (no account yet). Installing the PWA on a physical phone.
 - Any real deployment: Vercel building the monorepo API (NestJS dependency injection included), Supabase's transaction pooler with the
   `amigo_app` user, and a real R2 or Supabase bucket with its CORS policy. Locally, the four web builds and a production-mode boot of
