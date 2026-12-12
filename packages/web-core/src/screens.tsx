@@ -33,7 +33,7 @@ function useOnline() {
 }
 
 /** For a screen that failed to load. Offline gets its own words, because that is the usual cause on a phone. */
-export function ErrorScreen({ reset }: { reset?: () => void }) {
+export function ErrorScreen({ retry }: { retry?: () => void }) {
   const online = useOnline();
   return (
     <div className="page app-state" role="alert">
@@ -44,11 +44,11 @@ export function ErrorScreen({ reset }: { reset?: () => void }) {
       <p className="muted">
         {online
           ? 'This screen did not load. Try again, or go back to the home screen.'
-          : "You're offline. Check your internet connection, then try again."}
+          : 'Check your internet connection, then try again.'}
       </p>
       <div className="app-state-actions">
-        {reset && (
-          <button type="button" className="btn" onClick={reset}>
+        {retry && (
+          <button type="button" className="btn" onClick={retry}>
             Try again
           </button>
         )}

@@ -159,5 +159,7 @@ export function ProfileView() {
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  const first = parts[0]?.[0];
+  if (!first) return '?';
+  return (first + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }

@@ -85,6 +85,20 @@ export function TrendChart({
       </div>
       <div className="chart-scroll" ref={scroller}>
         <div className="chart-plot">
+          {/* The axis numbers stay put while the plot scrolls sideways on a phone. */}
+          <div
+            className="chart-yaxis"
+            style={{ width: `${(pad.l / W) * 100}%` }}
+            aria-hidden="true"
+          >
+            <svg viewBox={`0 0 ${pad.l} ${H}`}>
+              {ticks.map((t) => (
+                <text key={t} x={pad.l - 6} y={y(t) + 4} className="chart-tick" textAnchor="end">
+                  {Number.isInteger(t) ? t : t.toFixed(1)}
+                </text>
+              ))}
+            </svg>
+          </div>
           <svg
             viewBox={`0 0 ${W} ${H}`}
             role="img"
@@ -103,9 +117,6 @@ export function TrendChart({
                   y2={y(t)}
                   className={t === 0 ? 'chart-base' : 'chart-grid'}
                 />
-                <text x={pad.l - 6} y={y(t) + 4} className="chart-tick" textAnchor="end">
-                  {Number.isInteger(t) ? t : t.toFixed(1)}
-                </text>
               </g>
             ))}
             {points.map((p, i) => {

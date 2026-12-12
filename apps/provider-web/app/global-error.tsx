@@ -1,20 +1,21 @@
 'use client';
 
 import '@amigo/ui/styles.css';
+import './provider.css';
 
 import { ErrorScreen } from '@amigo/web-core/screens';
 
 /** Replaces the whole page when even the root layout fails, so it brings its own html and body. */
 export default function GlobalError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <html lang="en">
       <body>
-        <ErrorScreen reset={reset} />
+        <ErrorScreen retry={retry} />
       </body>
     </html>
   );

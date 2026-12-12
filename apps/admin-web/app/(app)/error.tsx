@@ -3,10 +3,10 @@
 import { ErrorScreen } from '@amigo/web-core/screens';
 
 export default function AppError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
-  return <ErrorScreen reset={reset} />;
+  return <ErrorScreen retry={retry} />;
 }

@@ -74,3 +74,34 @@ the first deploy.
 - **Real SMS and real phones.** Code delivery by MSG91 or Twilio, and phone alerts on a physical Android phone and
   iPhone, have not been tested.
 - **Super Admin exceptional access, data retention, breach response.** These remain open decisions in the MVP plan.
+
+## Addendum: OWASP Top 10 pass on the phone apps (12 December 2026)
+
+Run against the production builds and the API on localhost, after the phone-ready and motion work. Method: dependency
+audit, secret scan of the tracked files and of git history, a search of the code for dangerous sinks, a live probe of
+all four apps and the API (headers, CORS, sign-in, roles, society boundaries, CSRF, path tricks, rate limits), and
+the existing test suites.
+
+| OWASP | What was checked | Result |
+|---|---|---|
+| A01 Broken access control | Every API route refuses a visitor with no token; a resident and a provider are refused office actions (posting notices, listing members); neither resident nor society admin reaches the platform API; another society's id is refused; an unknown record id is "not found"; cross-site POSTs without the custom header get 403; `..` and encoded slashes in the proxy path never leave `/api/v1` | Pass. Row-level security and tenant tests (earlier sprints) cover the database side |
+| A02 Cryptographic failures | Secrets only in `.env` (never tracked, never in history; the only key-shaped string is AWS's documented example in a test); JWT and OTP secrets need 32+ characters and the example values are refused in production; codes are stored hashed; session cookies are httpOnly, SameSite=Lax and Secure in production | Pass |
+| A03 Injection | All raw SQL uses tagged templates (parameterised); no `eval`, `Function`, `innerHTML`, or shell calls in app code; the only `dangerouslySetInnerHTML` carries two constant boot scripts; malformed JSON and SQL-shaped query strings get a clean 400 with no stack trace | Pass |
+| A04 Insecure design | Per-visitor limits on code requests (30 of 40 refused in the probe), per-number resend wait and attempt limits, create endpoints reject extra fields (no mass assignment) | Pass |
+| A05 Security misconfiguration | CSP with `frame-ancestors 'none'`, `object-src 'none'`, `X-Frame-Options: DENY`, `nosniff`, referrer policy on all four apps; no `X-Powered-By`; API sends helmet headers; a foreign origin gets no CORS approval; API docs are switched off when `NODE_ENV=production` (they show on a development API by design) | Pass. The CSP still allows inline scripts (finding 7 above, accepted) |
+| A06 Vulnerable components | `pnpm audit` for production and for the whole tree | 0 known advisories |
+| A07 Identification and authentication failures | Known and unknown numbers get the same answer (no account enumeration); a wrong code is refused; cookies flagged correctly; refresh-token reuse tests (earlier sprints) | Pass |
+| A08 Software and data integrity | Lockfile committed; service workers cache only the offline page; CI runs on GitHub | Pass |
+| A09 Logging and monitoring | The only place a code is logged is the development sender, which production refuses to start with | Pass |
+| A10 Server-side request forgery | The API makes no server-side requests to addresses supplied by users | Pass |
+
+### Finding fixed in this pass
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Medium | **Open redirect after sign-in.** The sign-in page sent people to the `next` address in the link if it started with `/` and not `//`. A link such as `/login?next=/\evil.example` passed that test, and browsers read the backslash as a slash, so a crafted link could land a freshly signed-in person on another site (phishing). | `safeNextPath` (`packages/shared/src/safe-redirect.ts`) accepts only a path inside the same app: it refuses other origins, `//host`, backslashes, encoded slashes and backslashes, control characters and `javascript:`. Unit tests for each form (RED, then GREEN), and checked in a real browser with the sign-in form: four hostile `next` values all end on this site. |
+
+### Still open (unchanged)
+
+CSP `'unsafe-inline'`, shared public demo accounts, upload size checked after upload with a bucket, privacy policy and
+terms, tested backups, real SMS and real-phone alert testing (see the lists above).

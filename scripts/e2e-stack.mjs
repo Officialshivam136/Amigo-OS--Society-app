@@ -240,6 +240,12 @@ check(
   'platform: login never offers a demo account',
   platformLogin.status === 200 && !platformLogin.text.includes('Use the demo account'),
 );
+const platformIcon = await fetch('http://localhost:3003/icon.svg');
+check(
+  'platform: the staff console has an icon (no favicon 404)',
+  platformIcon.status === 200 && (platformIcon.headers.get('content-type') ?? '').includes('svg'),
+  String(platformIcon.status),
+);
 const platformMissing = await notFoundShown(new Browser('http://localhost:3003'));
 check(
   "platform: unknown page shows the app's not-found screen",

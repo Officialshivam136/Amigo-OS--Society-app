@@ -2,7 +2,7 @@
  * It provides an offline fallback page for navigations and shows phone alerts. It deliberately caches NOTHING else:
  * no API responses and no signed-in pages, so private data never lands in a shared cache. */
 const OFFLINE_URL = '/offline.html';
-const CACHE = 'amigo-provider-offline-v1';
+const CACHE = 'amigo-provider-offline-v2';
 const DEEP_LINK = (type, id) => (type === 'ServiceBooking' ? '/jobs/' + id : null);
 const INBOX = '/notifications';
 

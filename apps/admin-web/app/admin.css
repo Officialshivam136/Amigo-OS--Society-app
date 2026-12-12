@@ -947,3 +947,16 @@ button.section-tab[aria-current='page'] {
 .chart-scroll .chart-plot {
   min-width: 560px;
 }
+.chart-yaxis {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  height: 0;
+}
+.chart-yaxis svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  background: #fff;
+}

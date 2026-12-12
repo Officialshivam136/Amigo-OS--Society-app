@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Card, Field, Icon, Notice, Spinner, TextInput, type IconName } from '@amigo/ui';
+import { safeNextPath } from '@amigo/shared';
 import { TEXT_SIZE_KEY } from './boot';
 
 // ───────────────────────── API client (browser → same-origin proxy) ─────────────────────────
@@ -255,7 +256,7 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
       await authApi.verifyOtp(mobile, otp);
       // Read at submit time (not via useSearchParams) so the form is server-rendered and shows instantly.
       const next = new URLSearchParams(window.location.search).get('next');
-      router.replace(next && next.startsWith('/') && !next.startsWith('//') ? next : '/');
+      router.replace(safeNextPath(next));
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong.');

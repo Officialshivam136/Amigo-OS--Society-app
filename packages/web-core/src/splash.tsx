@@ -2,10 +2,12 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 
-const SEEN = 'amigo_splash_seen';
+const SEEN = 'amigo_splash_at';
+/** Reopening within this time skips the opening, so a quick app switch is not slowed down. */
+const QUIET_MS = 30 * 60 * 1000;
 
 /**
- * A short branded opening, shown once each time the app is opened (not on every screen change).
+ * A short branded opening, shown when the app is opened after a break of half an hour or more (not on every screen change).
  * Android already shows its own splash from the manifest; this one carries on from it.
  * The fade-out is pure CSS, so it also ends if scripts are slow. Reduced motion gets a quick fade.
  */
@@ -23,13 +25,15 @@ export function SplashScreen({
   const [show, setShow] = useState(true);
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(SEEN)) {
+      const last = Number(localStorage.getItem(SEEN));
+      const now = Date.now();
+      localStorage.setItem(SEEN, String(now));
+      if (last && now - last < QUIET_MS) {
         setShow(false);
         return;
       }
-      sessionStorage.setItem(SEEN, '1');
     } catch {
-      // Private mode: just show it.
+      // Storage blocked: just show it.
     }
     const t = setTimeout(() => setShow(false), 2000);
     return () => clearTimeout(t);
