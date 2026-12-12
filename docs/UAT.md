@@ -94,6 +94,15 @@ Amigo staff member running the session.
 - [ ] Amigo Jobs looks like the resident app: dark top bar, icons in the bottom bar, a new job marked "New job,
       please reply".
 
+## Hindi and your data
+
+1. On the sign-in page tap हिन्दी. Everything on the page changes and stays Hindi after you reload and after you sign in.
+2. Open Profile. Under Language tap English and the app returns to English.
+3. Under Your data tap Download my data. A file named amigo-my-data.json is saved. It holds your own details only.
+4. Tap Delete my account. The button stays off until you type DELETE. On the demo account it is refused with a clear message.
+5. With a real test account: delete it, and check you are signed out, the same number can sign up fresh, and the old reports still show in the society as "Deleted user".
+6. As the only admin of a society, deleting is refused until another admin is added.
+
 ## Production launch gate (engineering.md section 26)
 
 Status on 10 December 2026, before deployment. Update it after UAT.

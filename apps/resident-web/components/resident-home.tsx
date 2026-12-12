@@ -15,6 +15,7 @@ import { Illustration } from '@amigo/web-core/graphics';
 import { useUnreadCount, type ComplaintListItem } from '@amigo/web-core/complaints';
 import { HomeNotices } from './notices';
 import { RequestRow } from './requests-list';
+import { useT } from '@amigo/web-core/i18n';
 
 type Entry = MeResponse['memberships'][number];
 
@@ -24,6 +25,7 @@ const flatLabel = (e: Entry) =>
     : null;
 
 export function ResidentHome() {
+  const t = useT();
   const me = useMe();
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -49,7 +51,7 @@ export function ResidentHome() {
     return (
       <div className="page stack">
         <Notice tone="error">{me.error.message}</Notice>
-        <Button onClick={() => me.reload()}>Try again</Button>
+        <Button onClick={() => me.reload()}>{t('Try again')}</Button>
       </div>
     );
   }
@@ -64,26 +66,28 @@ export function ResidentHome() {
         <section className="home-hero">
           <div className="home-hero-inner">
             <p className="home-greet">{hello}</p>
-            <h1 className="hero-title">Let&apos;s get you into your society</h1>
+            <h1 className="hero-title">{t("Let's get you into your society")}</h1>
           </div>
         </section>
         <div className="page stack home-body">
           <ol className="steps">
             <li>
-              <strong>Get an invitation code</strong>
-              <span className="muted">Your society office gives one to each flat.</span>
+              <strong>{t('Get an invitation code')}</strong>
+              <span className="muted">{t('Your society office gives one to each flat.')}</span>
             </li>
             <li>
-              <strong>Enter it and pick your flat</strong>
-              <span className="muted">Tell us if you own it or rent it.</span>
+              <strong>{t('Enter it and pick your flat')}</strong>
+              <span className="muted">{t('Tell us if you own it or rent it.')}</span>
             </li>
             <li>
-              <strong>The office approves you</strong>
-              <span className="muted">Then you can report problems and book services here.</span>
+              <strong>{t('The office approves you')}</strong>
+              <span className="muted">
+                {t('Then you can report problems and book services here.')}
+              </span>
             </li>
           </ol>
           <Link className="btn block" href="/join">
-            Enter invitation code
+            {t('Enter invitation code')}
           </Link>
         </div>
       </div>
@@ -126,32 +130,33 @@ export function ResidentHome() {
           {status === 'PENDING' && (
             <ol className="steps">
               <li className="done">
-                <strong>Code entered</strong>
-                <span className="muted">Your request has reached the society office.</span>
+                <strong>{t('Code entered')}</strong>
+                <span className="muted">{t('Your request has reached the society office.')}</span>
               </li>
               <li className="current">
-                <strong>The office checks your details</strong>
-                <span className="muted">They see your request on their dashboard.</span>
+                <strong>{t('The office checks your details')}</strong>
+                <span className="muted">{t('They see your request on their dashboard.')}</span>
               </li>
               <li>
-                <strong>Your home opens here</strong>
-                <span className="muted">We will show it as soon as they approve.</span>
+                <strong>{t('Your home opens here')}</strong>
+                <span className="muted">{t('We will show it as soon as they approve.')}</span>
               </li>
             </ol>
           )}
           {status === 'REJECTED' && (
             <Notice tone="warn">
-              Your request was not approved. Check your details with the society office and apply
-              again with a new code.
+              {t(
+                'Your request was not approved. Check your details with the society office and apply again with a new code.',
+              )}
             </Notice>
           )}
           {status === 'SUSPENDED' && (
             <Notice tone="warn">
-              Your access has been paused. Please contact your society office.
+              {t('Your access has been paused. Please contact your society office.')}
             </Notice>
           )}
           <Button block onClick={() => me.reload()}>
-            Check again
+            {t('Check again')}
           </Button>
           {(status === 'REJECTED' || status === 'PENDING') && (
             <Link className="btn secondary block" href="/join">
@@ -173,10 +178,10 @@ export function ResidentHome() {
 
   return (
     <div className="home">
-      <section className="home-hero" aria-label="Your home">
+      <section className="home-hero" aria-label={t('Your home')}>
         <div className="home-hero-inner">
           <p className="home-greet">
-            {greeting()}
+            {t(greeting())}
             {firstName ? `, ${firstName}` : ''}
           </p>
           <div className="home-place">
@@ -189,7 +194,7 @@ export function ResidentHome() {
             <div className="home-society">
               {active.length > 1 ? (
                 <Select
-                  aria-label="Society"
+                  aria-label={t('Society')}
                   value={current.society.id}
                   onChange={(e) => {
                     storeSociety(e.target.value);
@@ -209,8 +214,7 @@ export function ResidentHome() {
           </div>
           {isResident && (
             <Link className="btn block hero-cta" href="/report">
-              <Icon name="plus" size={20} />
-              Report a problem
+              <Icon name="plus" size={20} /> {t('Report a problem')}
             </Link>
           )}
         </div>
@@ -219,8 +223,9 @@ export function ResidentHome() {
       <div className="page stack home-body">
         {!isResident && (
           <Notice tone="info">
-            You are signed in as {current.membership.role.replace('_', ' ').toLowerCase()}. Staff
-            tools are in the admin app.
+            {t('You are signed in as {role}. Staff tools are in the admin app.', {
+              role: current.membership.role.replace('_', ' ').toLowerCase(),
+            })}
           </Notice>
         )}
 
@@ -228,19 +233,19 @@ export function ResidentHome() {
           <>
             <RightNow societyId={societyId} />
             <HomeNotices societyId={societyId} />
-            <nav className="shortcuts" aria-label="Shortcuts">
-              <Shortcut href="/parking/report" icon="parkingSign" label="Parking issue" />
-              <Shortcut href="/services/new" icon="wrench" label="Book a service" />
-              <Shortcut href="/neighbour" icon="shield" label="Private complaint" />
-              <Shortcut href="/parking" icon="car" label="My vehicles" />
+            <nav className="shortcuts" aria-label={t('Shortcuts')}>
+              <Shortcut href="/parking/report" icon="parkingSign" label={t('Parking issue')} />
+              <Shortcut href="/services/new" icon="wrench" label={t('Book a service')} />
+              <Shortcut href="/neighbour" icon="shield" label={t('Private complaint')} />
+              <Shortcut href="/parking" icon="car" label={t('My vehicles')} />
             </nav>
             <Link href="/help" className="everything-link">
               <span className="status-icon">
                 <Icon name="grid" size={20} />
               </span>
               <span className="grow">
-                <strong>See everything you can do</strong>
-                <span className="muted">All features, explained simply</span>
+                <strong>{t('See everything you can do')}</strong>
+                <span className="muted">{t('All features, explained simply')}</span>
               </span>
               <Icon name="chevron" size={18} className="status-chevron" />
             </Link>
@@ -249,7 +254,7 @@ export function ResidentHome() {
         )}
 
         <Link className="muted join-link" href="/join">
-          Join another society
+          {t('Join another society')}
         </Link>
       </div>
     </div>
@@ -284,6 +289,7 @@ function useCount(paths: string[], societyId: string) {
 }
 
 function RightNow({ societyId }: { societyId: string }) {
+  const t = useT();
   const requests = useCount(
     ['/complaints?tab=open&limit=20', '/complaints?tab=in_progress&limit=20'],
     societyId,
@@ -294,20 +300,20 @@ function RightNow({ societyId }: { societyId: string }) {
 
   return (
     <section aria-labelledby="right-now">
-      <h2 id="right-now">Right now</h2>
+      <h2 id="right-now">{t('Right now')}</h2>
       <ul className="status-list">
         <StatusRow
           href="/requests"
           icon="requests"
-          label="Requests being handled"
+          label={t('Requests being handled')}
           count={requests}
         />
-        <StatusRow href="/parking" icon="car" label="Parking reports open" count={parking} />
-        <StatusRow href="/services" icon="wrench" label="Service bookings" count={bookings} />
+        <StatusRow href="/parking" icon="car" label={t('Parking reports open')} count={parking} />
+        <StatusRow href="/services" icon="wrench" label={t('Service bookings')} count={bookings} />
         <StatusRow
           href="/notifications"
           icon="bell"
-          label="Unread alerts"
+          label={t('Unread alerts')}
           count={String(unread.count)}
           attention={unread.count > 0}
         />
@@ -350,6 +356,7 @@ function StatusRow({
 }
 
 function RecentRequests({ societyId }: { societyId: string }) {
+  const t = useT();
   const list = useApi(
     () => api.get<ComplaintListItem[]>('/complaints?limit=3', societyId),
     [societyId],
@@ -357,16 +364,16 @@ function RecentRequests({ societyId }: { societyId: string }) {
   return (
     <section className="stack" aria-labelledby="recent">
       <div className="row between">
-        <h2 id="recent">Your latest requests</h2>
-        <Link href="/requests">See all</Link>
+        <h2 id="recent">{t('Your latest requests')}</h2>
+        <Link href="/requests">{t('See all')}</Link>
       </div>
       {list.loading && <Spinner />}
       {list.error && <Notice tone="error">{list.error.message}</Notice>}
       {list.data && list.data.length === 0 && (
         <div className="empty">
           <Illustration name="requests" />
-          <p>Nothing reported yet.</p>
-          <Link href="/report">Report a problem</Link>
+          <p>{t('Nothing reported yet.')}</p>
+          <Link href="/report">{t('Report a problem')}</Link>
         </div>
       )}
       <ul className="list">

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button, Card, Field, Icon, Notice, Spinner, TextInput, type IconName } from '@amigo/ui';
 import { safeNextPath } from '@amigo/shared';
 import { TEXT_SIZE_KEY } from './boot';
+import { LanguageSwitch, useT } from './i18n';
 
 // ───────────────────────── API client (browser → same-origin proxy) ─────────────────────────
 
@@ -194,6 +195,7 @@ export interface LoginFormProps {
 }
 
 export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: LoginFormProps) {
+  const t = useT();
   const router = useRouter();
   const [step, setStep] = useState<'mobile' | 'otp'>('mobile');
   const [digits, setDigits] = useState('');
@@ -225,11 +227,13 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
       setStep('otp');
     } catch (err) {
       if (err instanceof ApiError && err.code === 'RATE_LIMITED' && err.retryAfter) {
-        setError(`Please wait ${err.retryAfter} seconds before asking for another code.`);
+        setError(
+          t('Please wait {n} seconds before asking for another code.', { n: err.retryAfter }),
+        );
         setCooldown(err.retryAfter);
         if (step === 'mobile') setStep('otp');
       } else {
-        setError(err instanceof ApiError ? err.message : 'Something went wrong.');
+        setError(err instanceof ApiError ? err.message : t('Something went wrong.'));
       }
     } finally {
       setBusy(false);
@@ -259,7 +263,7 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
       router.replace(safeNextPath(next));
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong.');
+      setError(err instanceof ApiError ? err.message : t('Something went wrong.'));
       setBusy(false);
     }
   }
@@ -269,13 +273,13 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
       <div className="login-main stack">
         <header className="login-head">
           {icon && <img className="login-icon" src={icon} alt="" width={64} height={64} />}
-          <h1>{title}</h1>
-          <p className="muted">{subtitle}</p>
+          <h1>{t(title)}</h1>
+          <p className="muted">{t(subtitle)}</p>
         </header>
         <Card>
           {step === 'mobile' ? (
             <form className="stack" onSubmit={sendCode} noValidate>
-              <Field label="Mobile number">
+              <Field label={t('Mobile number')}>
                 <div className="input-group">
                   <span className="prefix">+91</span>
                   <TextInput
@@ -288,26 +292,31 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
                     value={digits}
                     onChange={(e) => setDigits(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     autoFocus={!demo}
-                    aria-label="Mobile number"
+                    aria-label={t('Mobile number')}
                   />
                 </div>
               </Field>
               {error && <Notice tone="error">{error}</Notice>}
               <Button block type="submit" disabled={!mobileValid || busy}>
-                {busy ? <Spinner /> : 'Send code'}
+                {busy ? <Spinner /> : t('Send code')}
               </Button>
               <p className="muted login-fine">
-                We send a 6-digit code to this number by SMS. By continuing you agree to the{' '}
-                <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
+                {t.rich(
+                  'We send a 6-digit code to this number by SMS. By continuing you agree to the {terms} and {privacy}.',
+                  {
+                    terms: <a href="/terms">{t('Terms')}</a>,
+                    privacy: <a href="/privacy">{t('Privacy Policy')}</a>,
+                  },
+                )}
               </p>
             </form>
           ) : (
             <form className="stack" onSubmit={verify} noValidate>
               <p>
-                {isDemo ? 'Demo account ' : 'Enter the 6-digit code sent to '}
+                {isDemo ? t('Demo account') : t('Enter the 6-digit code sent to')}{' '}
                 <strong>+91 {spaced(digits)}</strong>.
               </p>
-              <Field label="One-time code">
+              <Field label={t('One-time code')}>
                 <TextInput
                   className="input otp"
                   type="text"
@@ -317,15 +326,15 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   autoFocus
-                  aria-label="One-time code"
+                  aria-label={t('One-time code')}
                 />
               </Field>
               {isDemo && (
-                <p className="muted">The demo code is filled in for you. No SMS is sent.</p>
+                <p className="muted">{t('The demo code is filled in for you. No SMS is sent.')}</p>
               )}
               {error && <Notice tone="error">{error}</Notice>}
               <Button block type="submit" disabled={otp.length !== 6 || busy}>
-                {busy ? <Spinner /> : 'Verify and continue'}
+                {busy ? <Spinner /> : t('Verify and continue')}
               </Button>
               <div className="row between">
                 <Button
@@ -336,7 +345,7 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
                     setError(null);
                   }}
                 >
-                  Change number
+                  {t('Change number')}
                 </Button>
                 {!isDemo && (
                   <Button
@@ -345,7 +354,7 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
                     disabled={cooldown > 0 || busy}
                     onClick={() => sendCode()}
                   >
-                    {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+                    {cooldown > 0 ? t('Resend in {n}s', { n: cooldown }) : t('Resend code')}
                   </Button>
                 )}
               </div>
@@ -355,28 +364,33 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
         {demo && demoDigits && step === 'mobile' && (
           <section className="demo-pass" aria-labelledby="demo-pass-title">
             <div className="demo-pass-text">
-              <h2 id="demo-pass-title">Just looking around?</h2>
-              <p>Sign in to the demo society. Nothing you do there is real, and no SMS is sent.</p>
+              <h2 id="demo-pass-title">{t('Just looking around?')}</h2>
+              <p>
+                {t(
+                  'Sign in to the demo society. Nothing you do there is real, and no SMS is sent.',
+                )}
+              </p>
               <dl>
                 <div>
-                  <dt>Mobile</dt>
+                  <dt>{t('Mobile')}</dt>
                   <dd>+91 {spaced(demoDigits)}</dd>
                 </div>
                 <div>
-                  <dt>Code</dt>
+                  <dt>{t('Code')}</dt>
                   <dd>{demo.code}</dd>
                 </div>
               </dl>
             </div>
             <Button variant="secondary" block disabled={busy} onClick={startDemo}>
-              Use the demo account
+              {t('Use the demo account')}
             </Button>
           </section>
         )}
+        <LanguageSwitch />
         {installHref && (
           <a className="login-install" href={installHref}>
             <Icon name="phone" size={20} />
-            <span>Get the app on your phone</span>
+            <span>{t('Get the app on your phone')}</span>
           </a>
         )}
       </div>
@@ -393,9 +407,10 @@ export function LoginFeatures({
   title: string;
   items: { icon: IconName; title: string; text: string }[];
 }) {
+  const t = useT();
   return (
     <>
-      <h2>{title}</h2>
+      <h2>{t(title)}</h2>
       <ul className="login-features">
         {items.map((i) => (
           <li key={i.title}>
@@ -403,8 +418,8 @@ export function LoginFeatures({
               <Icon name={i.icon} size={22} />
             </span>
             <span>
-              <strong>{i.title}</strong>
-              {i.text}
+              <strong>{t(i.title)}</strong>
+              {t(i.text)}
             </span>
           </li>
         ))}
@@ -414,6 +429,7 @@ export function LoginFeatures({
 }
 
 export function LogoutButton() {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   return (
     <Button
@@ -426,7 +442,7 @@ export function LogoutButton() {
         window.location.assign('/login');
       }}
     >
-      Log out
+      {t('Log out')}
     </Button>
   );
 }
@@ -442,6 +458,7 @@ type TextSize = (typeof TEXT_SIZES)[number]['value'];
 
 /** Lets the person make all text in this app bigger. Saved on this device only. */
 export function TextSizeControl() {
+  const t = useT();
   const [size, setSize] = useState<TextSize>('normal');
   useEffect(() => {
     const saved = window.localStorage.getItem(TEXT_SIZE_KEY) as TextSize | null;
@@ -454,20 +471,20 @@ export function TextSizeControl() {
     else document.documentElement.dataset.textSize = v;
   };
   return (
-    <div className="text-size" role="radiogroup" aria-label="Text size">
-      {TEXT_SIZES.map((t) => (
+    <div className="text-size" role="radiogroup" aria-label={t('Text size')}>
+      {TEXT_SIZES.map((opt) => (
         <button
-          key={t.value}
+          key={opt.value}
           type="button"
           role="radio"
-          aria-checked={size === t.value}
+          aria-checked={size === opt.value}
           className="text-size-option"
-          onClick={() => choose(t.value)}
+          onClick={() => choose(opt.value)}
         >
-          <span aria-hidden="true" style={{ fontSize: t.sample, fontWeight: 800 }}>
-            A
+          <span aria-hidden="true" style={{ fontSize: opt.sample, fontWeight: 800 }}>
+            {'A'}
           </span>
-          <span>{t.label}</span>
+          <span>{t(opt.label)}</span>
         </button>
       ))}
     </div>

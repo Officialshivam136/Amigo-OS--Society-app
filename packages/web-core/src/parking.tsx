@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from './i18n';
 import { PARKING_STATUS_LABEL, type ParkingReportStatus } from '@amigo/shared';
 import { Badge } from '@amigo/ui';
 import type { ComplaintDetail } from './complaints';
@@ -83,7 +84,8 @@ const TONE: Partial<Record<ParkingReportStatus, 'ok' | 'warn' | 'bad'>> = {
 };
 
 export function ParkingStatusBadge({ status }: { status: ParkingReportStatus }) {
-  return <Badge tone={TONE[status]}>{PARKING_STATUS_LABEL[status]}</Badge>;
+  const t = useT();
+  return <Badge tone={TONE[status]}>{t(PARKING_STATUS_LABEL[status])}</Badge>;
 }
 
 export const PARKING_STATUS_LABELS: Record<string, string> = PARKING_STATUS_LABEL;

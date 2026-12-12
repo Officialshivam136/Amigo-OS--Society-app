@@ -13,6 +13,7 @@ import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/
 import { SuccessMark } from '@amigo/web-core/graphics';
 import { ApiError, api } from '@amigo/web-core/client';
 import { UploadPicker, useActiveMembership, useUploads } from '@amigo/web-core/complaints';
+import { useT } from '@amigo/web-core/i18n';
 
 interface Created {
   id: string;
@@ -24,6 +25,7 @@ interface FlatOption {
 }
 
 export function NeighbourForm() {
+  const t = useT();
   const router = useRouter();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const uploads = useUploads(societyId);
@@ -67,12 +69,14 @@ export function NeighbourForm() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Neighbour complaint</h1>
+        <h1>{t('Neighbour complaint')}</h1>
         <Notice tone="info">
-          You can raise a private concern once your society office approves your request to join.
+          {t(
+            'You can raise a private concern once your society office approves your request to join.',
+          )}
         </Notice>
         <Link className="btn secondary block" href="/">
-          Back
+          {t('Back')}
         </Link>
       </div>
     );
@@ -117,15 +121,15 @@ export function NeighbourForm() {
       <div className="page stack">
         <SuccessMark />
         <Notice tone="ok">
-          <strong>Your private complaint was received.</strong>
-          <div>Reference: {done.case_number}</div>
-          <div>An authorised case handler will review it. You will get an update here.</div>
+          <strong>{t('Your private complaint was received.')}</strong>
+          <div>{t('Reference: {number}', { number: done.case_number })}</div>
+          <div>{t('An authorised case handler will review it. You will get an update here.')}</div>
         </Notice>
         <Button block onClick={() => router.push(`/neighbour/${done.id}`)}>
-          View my case
+          {t('View my case')}
         </Button>
         <Link className="btn secondary block" href="/">
-          Back to home
+          {t('Back to home')}
         </Link>
       </div>
     );
@@ -134,26 +138,28 @@ export function NeighbourForm() {
   return (
     <form className="page stack" onSubmit={submit} noValidate>
       <div>
-        <h1>Neighbour complaint</h1>
-        <p className="muted">For concerns about a neighbour that you want handled privately.</p>
+        <h1>{t('Neighbour complaint')}</h1>
+        <p className="muted">
+          {t('For concerns about a neighbour that you want handled privately.')}
+        </p>
       </div>
 
       <Card className="stack">
-        <h2>Who can see this?</h2>
-        <div className="priority-group" role="group" aria-label="Privacy">
+        <h2>{t('Who can see this?')}</h2>
+        <div className="priority-group" role="group" aria-label={t('Privacy')}>
           <button
             type="button"
             aria-pressed={mode === 'CONFIDENTIAL'}
             onClick={() => setMode('CONFIDENTIAL')}
           >
-            Confidential
+            {t('Confidential')}
           </button>
           <button
             type="button"
             aria-pressed={mode === 'ANONYMOUS'}
             onClick={() => setMode('ANONYMOUS')}
           >
-            Anonymous
+            {t('Anonymous')}
           </button>
         </div>
         <ul>
@@ -163,13 +169,13 @@ export function NeighbourForm() {
         </ul>
       </Card>
 
-      <Field label="What is it about?">
+      <Field label={t('What is it about?')}>
         <Select
           value={category}
           onChange={(e) => setCategory(e.target.value as NeighbourCategory)}
           required
         >
-          <option value="">Choose one</option>
+          <option value="">{t('Choose one')}</option>
           {Object.entries(NEIGHBOUR_CATEGORY_LABEL).map(([k, label]) => (
             <option key={k} value={k}>
               {label}
@@ -178,7 +184,7 @@ export function NeighbourForm() {
         </Select>
       </Field>
 
-      <Field label="Describe what is happening" hint="(what, how often, since when)">
+      <Field label={t('Describe what is happening')} hint={t('(what, how often, since when)')}>
         <textarea
           className="input"
           rows={5}
@@ -188,10 +194,10 @@ export function NeighbourForm() {
         />
       </Field>
 
-      <Field label="Which flat is it about?" hint="(optional, search by flat number)">
+      <Field label={t('Which flat is it about?')} hint={t('(optional, search by flat number)')}>
         <TextInput
           value={flatQuery}
-          placeholder="For example 302"
+          placeholder={t('For example 302')}
           onChange={(e) => {
             setFlatQuery(e.target.value);
             setFlatId('');
@@ -200,11 +206,11 @@ export function NeighbourForm() {
       </Field>
       {flats.length > 0 && !flatId && (
         <Select
-          aria-label="Matching flats"
+          aria-label={t('Matching flats')}
           value={flatId}
           onChange={(e) => setFlatId(e.target.value)}
         >
-          <option value="">Choose the flat</option>
+          <option value="">{t('Choose the flat')}</option>
           {flats.map((f) => (
             <option key={f.id} value={f.id}>
               {f.label}
@@ -214,19 +220,19 @@ export function NeighbourForm() {
       )}
       {flatId && (
         <p className="muted">
-          Flat chosen: {flats.find((f) => f.id === flatId)?.label}.{' '}
+          {t('Flat chosen: {label}.', { label: flats.find((f) => f.id === flatId)?.label ?? '' })}{' '}
           <Button type="button" variant="link" onClick={() => setFlatId('')}>
-            Change
+            {t('Change')}
           </Button>
         </p>
       )}
 
-      <Field label="Where exactly?" hint="(optional, e.g. terrace, parking, stairwell)">
+      <Field label={t('Where exactly?')} hint={t('(optional, e.g. terrace, parking, stairwell)')}>
         <TextInput value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
       </Field>
 
       <Card>
-        <h2>Photos or a short video</h2>
+        <h2>{t('Photos or a short video')}</h2>
         <UploadPicker uploads={uploads} />
       </Card>
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Icon, type IconName } from '@amigo/ui';
+import { useT } from './i18n';
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -64,6 +65,7 @@ export function useInstall() {
 
 /** The three taps on an iPhone or iPad, in Safari. */
 export function IosSteps() {
+  const t = useT();
   return (
     <ol className="install-steps">
       <li>
@@ -71,8 +73,8 @@ export function IosSteps() {
           <Icon name="share" size={20} />
         </span>
         <span>
-          In <strong>Safari</strong>, tap the <strong>Share</strong> button (the square with an
-          arrow).
+          In <strong>{t('Safari')}</strong>, tap the <strong>{t('Share')}</strong> button (the
+          square with an arrow).
         </span>
       </li>
       <li>
@@ -80,7 +82,7 @@ export function IosSteps() {
           <Icon name="addSquare" size={20} />
         </span>
         <span>
-          Scroll down and tap <strong>Add to Home Screen</strong>.
+          Scroll down and tap <strong>{t('Add to Home Screen')}</strong>.
         </span>
       </li>
       <li>
@@ -88,7 +90,7 @@ export function IosSteps() {
           <Icon name="check" size={20} />
         </span>
         <span>
-          Tap <strong>Add</strong>. The app icon appears on your home screen.
+          Tap <strong>{t('Add')}</strong>. The app icon appears on your home screen.
         </span>
       </li>
     </ol>
@@ -97,6 +99,7 @@ export function IosSteps() {
 
 /** Any Android browser, or a computer. */
 export function AndroidSteps() {
+  const t = useT();
   return (
     <ol className="install-steps">
       <li>
@@ -104,7 +107,7 @@ export function AndroidSteps() {
           <Icon name="dots" size={20} />
         </span>
         <span>
-          In <strong>Chrome</strong>, tap the menu (three dots, top right).
+          In <strong>{t('Chrome')}</strong>, tap the menu (three dots, top right).
         </span>
       </li>
       <li>
@@ -112,7 +115,8 @@ export function AndroidSteps() {
           <Icon name="download" size={20} />
         </span>
         <span>
-          Tap <strong>Install app</strong> (some phones say <strong>Add to Home screen</strong>).
+          Tap <strong>{t('Install app')}</strong> (some phones say{' '}
+          <strong>{t('Add to Home screen')}</strong>).
         </span>
       </li>
       <li>
@@ -120,7 +124,7 @@ export function AndroidSteps() {
           <Icon name="check" size={20} />
         </span>
         <span>
-          Tap <strong>Install</strong>. The app icon appears on your home screen.
+          Tap <strong>{t('Install')}</strong>. The app icon appears on your home screen.
         </span>
       </li>
     </ol>
@@ -261,6 +265,7 @@ export function InstallPage({
   /** The share button, e.g. "Share with your neighbours". */
   shareLabel: string;
 }) {
+  const t = useT();
   const [url, setUrl] = useState('');
   const [onPhone, setOnPhone] = useState(true);
   const [canShare, setCanShare] = useState(false);
@@ -283,7 +288,7 @@ export function InstallPage({
           </Card>
           {url && !onPhone && (
             <div className="install-send">
-              <h2>On a computer?</h2>
+              <h2>{t('On a computer?')}</h2>
               <p>
                 Open <strong>{url.replace(/^https?:\/\//, '')}</strong> on your phone, or send the
                 link to yourself.
@@ -294,7 +299,7 @@ export function InstallPage({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Send the link on WhatsApp
+                {t('Send the link on WhatsApp')}
               </a>
             </div>
           )}
@@ -302,7 +307,7 @@ export function InstallPage({
       </section>
 
       <section className="install-why">
-        <h2>Why add it to your home screen</h2>
+        <h2>{t('Why add it to your home screen')}</h2>
         <ul>
           {WHY.map((w) => (
             <li key={w.title}>
@@ -320,7 +325,7 @@ export function InstallPage({
 
       {otherApps.length > 0 && (
         <section className="install-others">
-          <h2>Other Amigo apps</h2>
+          <h2>{t('Other Amigo apps')}</h2>
           <ul>
             {otherApps.map((a) => (
               <li key={a.name}>
@@ -353,7 +358,7 @@ export function InstallPage({
             <Icon name="share" size={20} /> {shareLabel}
           </Button>
         )}
-        <a href="/login">Already set up? Sign in</a>
+        <a href="/login">{t('Already set up? Sign in')}</a>
       </footer>
     </main>
   );
@@ -361,14 +366,15 @@ export function InstallPage({
 
 /** "Get the app" inside a signed-in app. Hidden once the person is already using the installed app. */
 export function InstallPanel({ appName, className }: { appName: string; className: string }) {
+  const t = useT();
   const { state } = useInstall();
   if (state === 'loading' || state === 'installed') return null;
   return (
     <section className={className} aria-labelledby="install-panel-title">
-      <h2 id="install-panel-title">Get the app</h2>
+      <h2 id="install-panel-title">{t('Get the app')}</h2>
       <InstallCard appName={appName} compact />
       <a className="install-more" href="/install">
-        More help with installing
+        {t('More help with installing')}
       </a>
     </section>
   );

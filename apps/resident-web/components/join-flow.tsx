@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/ui';
 import { ApiError, api, storeSociety, useMe } from '@amigo/web-core/client';
+import { useT } from '@amigo/web-core/i18n';
 
 interface Preview {
   society: { id: string; name: string; city: string | null };
@@ -27,6 +28,7 @@ const RELATIONSHIPS = [
 ] as const;
 
 export function JoinFlow() {
+  const t = useT();
   const router = useRouter();
   const me = useMe();
   const [code, setCode] = useState('');
@@ -91,21 +93,21 @@ export function JoinFlow() {
   return (
     <div className="page stack">
       <div>
-        <h1>Join your society</h1>
+        <h1>{t('Join your society')}</h1>
         <p className="muted">
-          Enter the code from your society office. They will approve your request.
+          {t('Enter the code from your society office. They will approve your request.')}
         </p>
       </div>
 
       {!preview ? (
         <Card>
           <form className="stack" onSubmit={check} noValidate>
-            <Field label="Invitation code">
+            <Field label={t('Invitation code')}>
               <TextInput
                 className="input code"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="ABCD-2345"
+                placeholder={t('ABCD-2345')}
                 autoCapitalize="characters"
                 autoComplete="off"
                 maxLength={20}
@@ -127,7 +129,7 @@ export function JoinFlow() {
               : 'You have already applied. We are waiting for the society office to approve you.'}
           </Notice>
           <Link className="btn block" href="/">
-            Go to home
+            {t('Go to home')}
           </Link>
         </Card>
       ) : (
@@ -139,7 +141,7 @@ export function JoinFlow() {
             </div>
 
             {needsName && (
-              <Field label="Your name">
+              <Field label={t('Your name')}>
                 <TextInput
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -151,14 +153,16 @@ export function JoinFlow() {
 
             {preview.flat && (
               <Notice tone="info">
-                This invitation is for {preview.flat.building.name}, flat {preview.flat.flat_number}
-                .
+                {t('This invitation is for {building}, flat {flat}.', {
+                  building: preview.flat.building.name,
+                  flat: preview.flat.flat_number,
+                })}
               </Notice>
             )}
 
             {preview.buildings && (
               <>
-                <Field label="Tower / building">
+                <Field label={t('Tower / building')}>
                   <Select
                     value={buildingId}
                     onChange={(e) => {
@@ -166,7 +170,7 @@ export function JoinFlow() {
                       setFlatId('');
                     }}
                   >
-                    <option value="">Select</option>
+                    <option value="">{t('Select')}</option>
                     {preview.buildings.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name}
@@ -174,13 +178,13 @@ export function JoinFlow() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Flat number">
+                <Field label={t('Flat number')}>
                   <Select
                     value={flatId}
                     onChange={(e) => setFlatId(e.target.value)}
                     disabled={!building}
                   >
-                    <option value="">Select</option>
+                    <option value="">{t('Select')}</option>
                     {building?.flats.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.flat_number}
@@ -192,7 +196,7 @@ export function JoinFlow() {
             )}
 
             {preview.role === 'RESIDENT' && (
-              <Field label="Your relationship to the flat">
+              <Field label={t('Your relationship to the flat')}>
                 <Select value={relationship} onChange={(e) => setRelationship(e.target.value)}>
                   {RELATIONSHIPS.map(([v, l]) => (
                     <option key={v} value={v}>
@@ -216,13 +220,13 @@ export function JoinFlow() {
                 setError(null);
               }}
             >
-              Use a different code
+              {t('Use a different code')}
             </Button>
           </form>
         </Card>
       )}
       <Link className="muted" href="/">
-        Back
+        {t('Back')}
       </Link>
     </div>
   );

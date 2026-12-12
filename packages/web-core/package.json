@@ -17,7 +17,10 @@
     "./screens": "./src/screens.tsx",
     "./graphics": "./src/graphics.tsx",
     "./splash": "./src/splash.tsx",
-    "./legal": "./src/legal.tsx"
+    "./legal": "./src/legal.tsx",
+    "./i18n": "./src/i18n.tsx",
+    "./account": "./src/account.tsx",
+    "./i18n-server": "./src/i18n-server.ts"
   },
   "peerDependencies": {
     "next": "^16",
@@ -31,6 +34,10 @@
     "@types/react": "^19.3.3",
     "next": "^16",
     "react": "^19",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "test": "vitest run"
   }
 }

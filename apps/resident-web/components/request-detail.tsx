@@ -18,6 +18,7 @@ import {
   type ComplaintDetail,
 } from '@amigo/web-core/complaints';
 import { BackLink } from '@amigo/web-core/screens';
+import { useT } from '@amigo/web-core/i18n';
 
 function useAction(onDone: () => void) {
   const [busy, setBusy] = useState(false);
@@ -38,6 +39,7 @@ function useAction(onDone: () => void) {
 }
 
 export function RequestDetail({ id }: { id: string }) {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const detail = useApi(
     () =>
@@ -63,7 +65,7 @@ export function RequestDetail({ id }: { id: string }) {
           {detail.error.status === 404 ? 'We could not find that request.' : detail.error.message}
         </Notice>
         <Link className="btn secondary block" href="/requests">
-          Back to my requests
+          {t('Back to my requests')}
         </Link>
       </div>
     );
@@ -74,7 +76,7 @@ export function RequestDetail({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <BackLink href="/requests">My requests</BackLink>
+      <BackLink href="/requests">{t('My requests')}</BackLink>
       <div>
         <h1>{c.title}</h1>
         <div className="meta">
@@ -86,9 +88,9 @@ export function RequestDetail({ id }: { id: string }) {
 
       {c.status === 'RESOLVED' && (
         <Card className="stack">
-          <h2>Is the problem fixed?</h2>
+          <h2>{t('Is the problem fixed?')}</h2>
           <p>
-            Your society office marked this as resolved
+            {t('Your society office marked this as resolved')}
             {c.reopen_deadline && a.can_reopen
               ? `. You can reopen it until ${formatDateTime(c.reopen_deadline)}`
               : ''}
@@ -109,13 +111,13 @@ export function RequestDetail({ id }: { id: string }) {
               )}
               {a.can_reopen && (
                 <Button variant="secondary" disabled={act.busy} onClick={() => setReopening(true)}>
-                  No, reopen it
+                  {t('No, reopen it')}
                 </Button>
               )}
             </div>
           ) : (
             <div className="stack">
-              <Field label="What is still wrong?">
+              <Field label={t('What is still wrong?')}>
                 <textarea
                   className="input"
                   rows={3}
@@ -142,7 +144,7 @@ export function RequestDetail({ id }: { id: string }) {
                   {act.busy ? <Spinner /> : 'Reopen'}
                 </Button>
                 <Button variant="secondary" onClick={() => setReopening(false)}>
-                  Cancel
+                  {t('Cancel')}
                 </Button>
               </div>
             </div>
@@ -152,8 +154,8 @@ export function RequestDetail({ id }: { id: string }) {
 
       {a.can_give_feedback && (
         <Card className="stack">
-          <h2>How was the service?</h2>
-          <div className="stars" role="group" aria-label="Rating">
+          <h2>{t('How was the service?')}</h2>
+          <div className="stars" role="group" aria-label={t('Rating')}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -170,8 +172,8 @@ export function RequestDetail({ id }: { id: string }) {
             className="input"
             rows={2}
             maxLength={500}
-            placeholder="Anything to add? (optional)"
-            aria-label="Comment"
+            placeholder={t('Anything to add? (optional)')}
+            aria-label={t('Comment')}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
@@ -194,28 +196,30 @@ export function RequestDetail({ id }: { id: string }) {
       )}
       {c.feedback && (
         <Notice tone="ok">
-          You rated this {'★'.repeat(c.feedback.rating)}
-          {'☆'.repeat(5 - c.feedback.rating)}. Thank you.
+          {t('You rated this')} {'★'.repeat(c.feedback.rating)}
+          {'☆'.repeat(5 - c.feedback.rating)}. {t('Thank you.')}
         </Notice>
       )}
 
       <Card className="stack">
-        <h2>Details</h2>
+        <h2>{t('Details')}</h2>
         <p>{c.description}</p>
         <dl className="kv">
-          <dt>Category</dt>
+          <dt>{t('Category')}</dt>
           <dd>{c.category.name}</dd>
-          <dt>Where</dt>
+          <dt>{t('Where')}</dt>
           <dd>
-            {LOCATION_LABEL[c.location_type] ?? c.location_type}
+            {t(LOCATION_LABEL[c.location_type] ?? c.location_type)}
             {c.location_reference ? ` · ${c.location_reference}` : ''}
           </dd>
-          <dt>Reported</dt>
+          <dt>{t('Reported')}</dt>
           <dd>{formatDateTime(c.created_at)}</dd>
           {c.assignee && (
             <>
-              <dt>Handled by</dt>
-              <dd>{c.assignee.name} (society staff)</dd>
+              <dt>{t('Handled by')}</dt>
+              <dd>
+                {c.assignee.name} {t('(society staff)')}
+              </dd>
             </>
           )}
           {c.due_at &&
@@ -223,7 +227,7 @@ export function RequestDetail({ id }: { id: string }) {
             c.status !== 'RESOLVED' &&
             c.status !== 'REJECTED' && (
               <>
-                <dt>Target</dt>
+                <dt>{t('Target')}</dt>
                 <dd>{formatDateTime(c.due_at)}</dd>
               </>
             )}
@@ -231,7 +235,7 @@ export function RequestDetail({ id }: { id: string }) {
         <AttachmentGallery attachments={c.attachments} societyId={societyId} />
         {a.can_add_attachments && (
           <details>
-            <summary>Add more photos or a video</summary>
+            <summary>{t('Add more photos or a video')}</summary>
             <div style={{ marginTop: 8 }}>
               <AddEvidence
                 societyId={societyId}
@@ -244,12 +248,12 @@ export function RequestDetail({ id }: { id: string }) {
       </Card>
 
       <Card className="stack">
-        <h2>Progress</h2>
+        <h2>{t('Progress')}</h2>
         <Timeline history={c.history} />
       </Card>
 
       <Card className="stack">
-        <h2>Messages</h2>
+        <h2>{t('Messages')}</h2>
         <Comments comments={c.comments} />
         {a.can_comment ? (
           <CommentForm
@@ -260,8 +264,8 @@ export function RequestDetail({ id }: { id: string }) {
           />
         ) : (
           <p className="muted">
-            This request is closed. To report something new,{' '}
-            <Link href="/report">start a new report</Link>.
+            {t('This request is closed. To report something new,')}{' '}
+            <Link href="/report">{t('start a new report')}</Link>.
           </p>
         )}
       </Card>

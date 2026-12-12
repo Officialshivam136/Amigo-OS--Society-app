@@ -16,8 +16,10 @@ import {
 } from '@amigo/web-core/complaints';
 import { ParkingStatusBadge, type ParkingReportDetail } from '@amigo/web-core/parking';
 import { BackLink } from '@amigo/web-core/screens';
+import { useT } from '@amigo/web-core/i18n';
 
 export function ParkingReportDetailView({ id }: { id: string }) {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const detail = useApi(
     () =>
@@ -63,7 +65,7 @@ export function ParkingReportDetailView({ id }: { id: string }) {
           {detail.error.status === 404 ? 'We could not find that report.' : detail.error.message}
         </Notice>
         <Link className="btn secondary block" href="/parking">
-          Back to parking
+          {t('Back to parking')}
         </Link>
       </div>
     );
@@ -76,7 +78,7 @@ export function ParkingReportDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <BackLink href="/parking">Parking</BackLink>
+      <BackLink href="/parking">{t('Parking')}</BackLink>
       <div>
         <h1>{r.category_label}</h1>
         <div className="meta">
@@ -87,10 +89,10 @@ export function ParkingReportDetailView({ id }: { id: string }) {
 
       {r.status === 'RESOLVED' && (
         <Card className="stack">
-          <h2>Has it been sorted out?</h2>
+          <h2>{t('Has it been sorted out?')}</h2>
           {r.findings && (
             <p>
-              <strong>What security found:</strong> {r.findings}
+              <strong>{t('What security found:')}</strong> {r.findings}
             </p>
           )}
           {error && <Notice tone="error">{error}</Notice>}
@@ -103,13 +105,13 @@ export function ParkingReportDetailView({ id }: { id: string }) {
               )}
               {canSendBack && (
                 <Button variant="secondary" disabled={busy} onClick={() => setReopening(true)}>
-                  No, look again
+                  {t('No, look again')}
                 </Button>
               )}
             </div>
           ) : (
             <div className="stack">
-              <Field label="What is still wrong?">
+              <Field label={t('What is still wrong?')}>
                 <textarea
                   className="input"
                   rows={3}
@@ -126,7 +128,7 @@ export function ParkingReportDetailView({ id }: { id: string }) {
                   {busy ? <Spinner /> : 'Send back'}
                 </Button>
                 <Button variant="secondary" onClick={() => setReopening(false)}>
-                  Cancel
+                  {t('Cancel')}
                 </Button>
               </div>
             </div>
@@ -134,26 +136,30 @@ export function ParkingReportDetailView({ id }: { id: string }) {
         </Card>
       )}
       {r.status === 'REJECTED' && r.history.at(-1)?.reason && (
-        <Notice tone="warn">This report was not taken forward: {r.history.at(-1)?.reason}</Notice>
+        <Notice tone="warn">
+          {t('This report was not taken forward: {reason}', {
+            reason: r.history.at(-1)?.reason ?? '',
+          })}
+        </Notice>
       )}
 
       <Card className="stack">
-        <h2>Details</h2>
+        <h2>{t('Details')}</h2>
         <p>{r.description}</p>
         <dl className="kv">
-          <dt>Where</dt>
+          <dt>{t('Where')}</dt>
           <dd>{r.location}</dd>
           {r.vehicle_registration && (
             <>
-              <dt>Vehicle</dt>
+              <dt>{t('Vehicle')}</dt>
               <dd>{r.vehicle_registration}</dd>
             </>
           )}
-          <dt>Reported</dt>
+          <dt>{t('Reported')}</dt>
           <dd>{formatDateTime(r.created_at)}</dd>
           {r.assignee && (
             <>
-              <dt>Handled by</dt>
+              <dt>{t('Handled by')}</dt>
               <dd>{r.assignee.name}</dd>
             </>
           )}
@@ -161,7 +167,7 @@ export function ParkingReportDetailView({ id }: { id: string }) {
         <AttachmentGallery attachments={r.attachments} societyId={societyId} />
         {a.can_add_attachments && (
           <details>
-            <summary>Add more photos</summary>
+            <summary>{t('Add more photos')}</summary>
             <div style={{ marginTop: 8 }}>
               <AddEvidence
                 societyId={societyId}
@@ -175,12 +181,12 @@ export function ParkingReportDetailView({ id }: { id: string }) {
       </Card>
 
       <Card className="stack">
-        <h2>Progress</h2>
+        <h2>{t('Progress')}</h2>
         <Timeline history={r.history} labels={PARKING_STATUS_LABEL} />
       </Card>
 
       <Card className="stack">
-        <h2>Messages</h2>
+        <h2>{t('Messages')}</h2>
         <Comments comments={r.comments} />
         {a.can_comment ? (
           <CommentForm
@@ -192,8 +198,8 @@ export function ParkingReportDetailView({ id }: { id: string }) {
           />
         ) : (
           <p className="muted">
-            This report is closed. To report something new,{' '}
-            <Link href="/parking/report">start a new report</Link>.
+            {t('This report is closed. To report something new,')}{' '}
+            <Link href="/parking/report">{t('start a new report')}</Link>.
           </p>
         )}
       </Card>

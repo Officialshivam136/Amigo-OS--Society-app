@@ -8,6 +8,7 @@ import { Illustration } from '@amigo/web-core/graphics';
 import { ApiError, api } from '@amigo/web-core/client';
 import { useActiveMembership } from '@amigo/web-core/complaints';
 import { BookingStatusBadge, bookingMeta, type BookingListItem } from '@amigo/web-core/services';
+import { useT } from '@amigo/web-core/i18n';
 
 const TABS = [
   { key: 'active', label: 'Current' },
@@ -17,6 +18,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]['key'];
 
 export function JobsList() {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['PROVIDER']);
   const [tab, setTab] = useState<Tab>('active');
   const [items, setItems] = useState<BookingListItem[]>([]);
@@ -58,10 +60,11 @@ export function JobsList() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Your jobs</h1>
+        <h1>{t('Your jobs')}</h1>
         <Notice tone="info">
-          This mobile number is not registered as a service provider with any society yet. Ask the
-          society office to add you.
+          {t(
+            'This mobile number is not registered as a service provider with any society yet. Ask the society office to add you.',
+          )}
         </Notice>
       </div>
     );
@@ -75,23 +78,23 @@ export function JobsList() {
   return (
     <div className="page stack">
       <div>
-        <h1>Your jobs</h1>
+        <h1>{t('Your jobs')}</h1>
         <p className="muted">
           {me.data?.memberships.find((m) => m.society.id === societyId)?.society.name}
         </p>
       </div>
-      <div className="chips" role="tablist" aria-label="Filter">
-        {TABS.map((t) => (
+      <div className="chips" role="tablist" aria-label={t('Filter')}>
+        {TABS.map((tb) => (
           <button
-            key={t.key}
+            key={tb.key}
             type="button"
             role="tab"
             className="chip"
-            aria-pressed={tab === t.key}
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
+            aria-pressed={tab === tb.key}
+            aria-selected={tab === tb.key}
+            onClick={() => setTab(tb.key)}
           >
-            {t.label}
+            {t(tb.label)}
           </button>
         ))}
       </div>
@@ -99,7 +102,7 @@ export function JobsList() {
         <Notice tone="error">
           {error}{' '}
           <Button variant="link" onClick={() => load()}>
-            Try again
+            {t('Try again')}
           </Button>
         </Notice>
       )}
@@ -150,7 +153,7 @@ export function JobsList() {
       {loading && <Spinner />}
       {!loading && cursor && (
         <Button variant="secondary" block onClick={() => load(cursor)}>
-          Show more
+          {t('Show more')}
         </Button>
       )}
     </div>

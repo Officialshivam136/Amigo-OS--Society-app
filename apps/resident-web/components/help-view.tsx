@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '@amigo/ui';
 import { TextSizeControl } from '@amigo/web-core/client';
+import { useT } from '@amigo/web-core/i18n';
 
 interface Feature {
   href: string;
@@ -176,11 +177,12 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
 ];
 
 export function HelpView() {
+  const t = useT();
   return (
     <div className="page stack help">
       <div>
-        <h1>Help</h1>
-        <p className="muted">Everything you can do in Amigo. Tap any line to go there.</p>
+        <h1>{t('Help')}</h1>
+        <p className="muted">{t('Everything you can do in Amigo. Tap any line to go there.')}</p>
       </div>
 
       {GROUPS.map((g) => (
@@ -206,12 +208,12 @@ export function HelpView() {
       ))}
 
       <section aria-labelledby="text-size">
-        <h2 id="text-size">Text size</h2>
+        <h2 id="text-size">{t('Text size')}</h2>
         <TextSizeControl />
       </section>
 
       <section aria-labelledby="faq">
-        <h2 id="faq">Questions people ask</h2>
+        <h2 id="faq">{t('Questions people ask')}</h2>
         <div className="faq">
           {QUESTIONS.map((x) => (
             <details key={x.q}>
@@ -223,8 +225,9 @@ export function HelpView() {
       </section>
 
       <p className="muted">
-        Still stuck? Call or visit your society office and quote the reference number shown on your
-        request.
+        {t(
+          'Still stuck? Call or visit your society office and quote the reference number shown on your request.',
+        )}
       </p>
     </div>
   );

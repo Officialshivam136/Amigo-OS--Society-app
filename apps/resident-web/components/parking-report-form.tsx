@@ -13,6 +13,7 @@ import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/
 import { SuccessMark } from '@amigo/web-core/graphics';
 import { ApiError, api } from '@amigo/web-core/client';
 import { UploadPicker, useActiveMembership, useUploads } from '@amigo/web-core/complaints';
+import { useT } from '@amigo/web-core/i18n';
 
 interface Created {
   id: string;
@@ -20,6 +21,7 @@ interface Created {
 }
 
 export function ParkingReportForm() {
+  const t = useT();
   const router = useRouter();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const uploads = useUploads(societyId);
@@ -43,12 +45,14 @@ export function ParkingReportForm() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Report a parking issue</h1>
+        <h1>{t('Report a parking issue')}</h1>
         <Notice tone="info">
-          You can report parking issues once your society office approves your request to join.
+          {t(
+            'You can report parking issues once your society office approves your request to join.',
+          )}
         </Notice>
         <Link className="btn secondary block" href="/">
-          Back
+          {t('Back')}
         </Link>
       </div>
     );
@@ -100,15 +104,15 @@ export function ParkingReportForm() {
       <div className="page stack">
         <SuccessMark />
         <Notice tone="ok">
-          <strong>Your parking report was sent.</strong>
-          <div>Reference: {done.report_number}</div>
-          <div>Your society office will review it and you will get an update here.</div>
+          <strong>{t('Your parking report was sent.')}</strong>
+          <div>{t('Reference: {number}', { number: done.report_number })}</div>
+          <div>{t('Your society office will review it and you will get an update here.')}</div>
         </Notice>
         <Button block onClick={() => router.push(`/parking/${done.id}`)}>
-          View my report
+          {t('View my report')}
         </Button>
         <Link className="btn secondary block" href="/parking">
-          Back to parking
+          {t('Back to parking')}
         </Link>
       </div>
     );
@@ -117,17 +121,19 @@ export function ParkingReportForm() {
   return (
     <form className="page stack" onSubmit={submit} noValidate>
       <div>
-        <h1>Report a parking issue</h1>
-        <p className="muted">A photo of the vehicle and its number plate helps security a lot.</p>
+        <h1>{t('Report a parking issue')}</h1>
+        <p className="muted">
+          {t('A photo of the vehicle and its number plate helps security a lot.')}
+        </p>
       </div>
 
-      <Field label="What is the problem?">
+      <Field label={t('What is the problem?')}>
         <Select
           value={category}
           onChange={(e) => setCategory(e.target.value as ParkingCategory)}
           required
         >
-          <option value="">Choose one</option>
+          <option value="">{t('Choose one')}</option>
           {Object.entries(PARKING_CATEGORY_LABEL).map(([k, label]) => (
             <option key={k} value={k}>
               {label}
@@ -136,11 +142,11 @@ export function ParkingReportForm() {
         </Select>
       </Field>
 
-      <Field label="Where is it?" hint="(for example: Tower B, near the gate)">
+      <Field label={t('Where is it?')} hint={t('(for example: Tower B, near the gate)')}>
         <TextInput value={location} maxLength={200} onChange={(e) => setLocation(e.target.value)} />
       </Field>
 
-      <Field label="Vehicle number" hint="(if you know it)">
+      <Field label={t('Vehicle number')} hint={t('(if you know it)')}>
         <TextInput
           value={plate}
           maxLength={20}
@@ -150,11 +156,13 @@ export function ParkingReportForm() {
       </Field>
       {!plateOk && (
         <Notice tone="warn">
-          That does not look like a vehicle number. It should be like MH12AB1234, or leave it empty.
+          {t(
+            'That does not look like a vehicle number. It should be like MH12AB1234, or leave it empty.',
+          )}
         </Notice>
       )}
 
-      <Field label="Describe what happened">
+      <Field label={t('Describe what happened')}>
         <textarea
           className="input"
           rows={4}
@@ -165,12 +173,12 @@ export function ParkingReportForm() {
       </Field>
 
       <label className="check">
-        <input type="checkbox" checked={phone} onChange={(e) => setPhone(e.target.checked)} /> You
-        may phone me about this
+        <input type="checkbox" checked={phone} onChange={(e) => setPhone(e.target.checked)} />{' '}
+        {t('You may phone me about this')}
       </label>
 
       <Card>
-        <h2>Photos</h2>
+        <h2>{t('Photos')}</h2>
         <UploadPicker uploads={uploads} />
       </Card>
 

@@ -11,6 +11,7 @@ import {
   useActiveMembership,
   type ComplaintListItem,
 } from '@amigo/web-core/complaints';
+import { useT } from '@amigo/web-core/i18n';
 
 const TABS = [
   { key: 'open', label: 'Open' },
@@ -21,6 +22,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]['key'];
 
 export function RequestRow({ c }: { c: ComplaintListItem }) {
+  const t = useT();
   return (
     <Link className="list-item" href={`/requests/${c.id}`}>
       <span className="row-head">
@@ -33,12 +35,13 @@ export function RequestRow({ c }: { c: ComplaintListItem }) {
         <span className="grow" />
         <span className="row-ref">{c.complaint_number}</span>
       </span>
-      <span className="muted">Reported {formatDateTime(c.created_at)}</span>
+      <span className="muted">{t('Reported {when}', { when: formatDateTime(c.created_at) })}</span>
     </Link>
   );
 }
 
 export function RequestsList() {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const [tab, setTab] = useState<Tab>('open');
   const [items, setItems] = useState<ComplaintListItem[]>([]);
@@ -78,9 +81,9 @@ export function RequestsList() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>My requests</h1>
+        <h1>{t('My requests')}</h1>
         <Notice tone="info">
-          Your requests will appear here once your society office approves you.
+          {t('Your requests will appear here once your society office approves you.')}
         </Notice>
       </div>
     );
@@ -89,23 +92,23 @@ export function RequestsList() {
   return (
     <div className="page stack">
       <div className="row between">
-        <h1>My requests</h1>
+        <h1>{t('My requests')}</h1>
         <Link className="btn small" href="/report">
-          Report
+          {t('Report')}
         </Link>
       </div>
-      <div className="chips" role="tablist" aria-label="Filter by status">
-        {TABS.map((t) => (
+      <div className="chips" role="tablist" aria-label={t('Filter by status')}>
+        {TABS.map((tb) => (
           <button
-            key={t.key}
+            key={tb.key}
             type="button"
             role="tab"
             className="chip"
-            aria-pressed={tab === t.key}
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
+            aria-pressed={tab === tb.key}
+            aria-selected={tab === tb.key}
+            onClick={() => setTab(tb.key)}
           >
-            {t.label}
+            {t(tb.label)}
           </button>
         ))}
       </div>
@@ -114,14 +117,14 @@ export function RequestsList() {
         <Notice tone="error">
           {error}{' '}
           <Button variant="link" onClick={() => load()}>
-            Try again
+            {t('Try again')}
           </Button>
         </Notice>
       )}
       {!error && !loading && items.length === 0 && (
         <p className="muted">
           {tab === 'open' ? 'You have no open requests.' : 'Nothing here yet.'}{' '}
-          {tab === 'open' && <Link href="/report">Report a problem</Link>}
+          {tab === 'open' && <Link href="/report">{t('Report a problem')}</Link>}
         </p>
       )}
       <ul className="list">
@@ -134,7 +137,7 @@ export function RequestsList() {
       {loading && <Spinner />}
       {!loading && cursor && (
         <Button variant="secondary" block onClick={() => load(cursor)}>
-          Show more
+          {t('Show more')}
         </Button>
       )}
     </div>

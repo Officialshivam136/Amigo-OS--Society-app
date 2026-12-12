@@ -85,7 +85,7 @@ advertising or third-party tracking tools in the apps.
 
 - **Sign-in cookies.** Two small cookies keep you signed in. They cannot be read by scripts on the page and are only used
   to keep your session.
-- **Text size.** If you change the text size, it is remembered on your device.
+- **Text size and language.** If you change the text size or the language (English or Hindi), your choice is remembered on your device. The language choice is a small cookie so the page can open in the right language.
 - **Offline page.** The apps save one "you are offline" page on your device. They do not save your private information
   for offline use.
 - **Opening screen.** The apps note on your device when you last opened them, so the opening screen does not show again
@@ -117,7 +117,9 @@ You can ask us to:
 - nominate someone to exercise these rights for you if you die or cannot act;
 - pass on a complaint about how we handled your information.
 
-To do any of this, write to [CONTACT EMAIL]. We will reply within [DAYS] days. If you are not satisfied, contact our
+You can also do two of these yourself, any time, in the app: open Profile, then Your data, then choose Download my data (a copy of what we hold about you) or Delete my account. Deleting signs you out everywhere and removes your name, mobile number, vehicles, alerts and sign-in sessions. Reports, requests and bookings you made stay with your society, shown as "Deleted user", because the society needs its own records. [RETENTION: confirm with your lawyer how long such records are kept.]
+
+To do anything else on this list, write to [CONTACT EMAIL]. We will reply within [DAYS] days. If you are not satisfied, contact our
 Grievance Officer: [NAME], [EMAIL], [ADDRESS]. You may also complain to the Data Protection Board of India once it
 is functioning.
 

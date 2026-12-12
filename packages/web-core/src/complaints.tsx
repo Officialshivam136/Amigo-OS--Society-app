@@ -21,6 +21,7 @@ import {
   useMe,
   type MeResponse,
 } from './client';
+import { useT } from './i18n';
 
 // ───────────────────────── types (mirror the API's response shapes) ─────────────────────────
 
@@ -107,14 +108,16 @@ const STATUS_TONE: Partial<Record<ComplaintStatus, 'ok' | 'warn' | 'bad'>> = {
 };
 
 export function StatusBadge({ status }: { status: ComplaintStatus }) {
-  return <Badge tone={STATUS_TONE[status]}>{COMPLAINT_STATUS_LABEL[status]}</Badge>;
+  const t = useT();
+  return <Badge tone={STATUS_TONE[status]}>{t(COMPLAINT_STATUS_LABEL[status])}</Badge>;
 }
 
 export function PriorityBadge({ priority }: { priority: ComplaintPriority }) {
+  const t = useT();
   if (priority === 'NORMAL') return null;
   return (
     <Badge tone={priority === 'URGENT' ? 'bad' : 'warn'}>
-      {COMPLAINT_PRIORITY_LABEL[priority]}
+      {t(COMPLAINT_PRIORITY_LABEL[priority])}
     </Badge>
   );
 }
@@ -298,6 +301,7 @@ export function useUploads(societyId: string | undefined) {
 }
 
 export function UploadPicker({ uploads }: { uploads: ReturnType<typeof useUploads> }) {
+  const t = useT();
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLInputElement>(null);
@@ -310,13 +314,13 @@ export function UploadPicker({ uploads }: { uploads: ReturnType<typeof useUpload
     <div className="stack">
       <div className="row">
         <Button type="button" variant="secondary" small onClick={() => camera.current?.click()}>
-          Take photo
+          {t('Take photo')}
         </Button>
         <Button type="button" variant="secondary" small onClick={() => gallery.current?.click()}>
-          Choose photos
+          {t('Choose photos')}
         </Button>
         <Button type="button" variant="secondary" small onClick={() => video.current?.click()}>
-          Add video
+          {t('Add video')}
         </Button>
       </div>
       <input
@@ -343,7 +347,7 @@ export function UploadPicker({ uploads }: { uploads: ReturnType<typeof useUpload
         onChange={onPick}
       />
       {uploads.items.length > 0 && (
-        <ul className="thumbs" aria-label="Attachments">
+        <ul className="thumbs" aria-label={t('Attachments')}>
           {uploads.items.map((i) => (
             <li key={i.key} className={`thumb ${i.status}`}>
               {i.preview ? (
@@ -353,7 +357,7 @@ export function UploadPicker({ uploads }: { uploads: ReturnType<typeof useUpload
               )}
               {i.status === 'uploading' && (
                 <span className="thumb-state">
-                  <Spinner label="Uploading" />
+                  <Spinner label={t('Uploading')} />
                 </span>
               )}
               {i.status === 'error' && (
@@ -397,6 +401,7 @@ export function AttachmentGallery({
   /** Where to ask for a signed link. Files on private cases are served only through their own case. */
   urlPath?: (attachmentId: string) => string;
 }) {
+  const t = useT();
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState<Record<string, true>>({});
   useEffect(() => {
@@ -415,11 +420,11 @@ export function AttachmentGallery({
 
   if (!attachments.length) return null;
   return (
-    <ul className="gallery" aria-label="Photos and videos">
+    <ul className="gallery" aria-label={t('Photos and videos')}>
       {attachments.map((a) => (
         <li key={a.id}>
           {failed[a.id] ? (
-            <span className="muted">Could not load</span>
+            <span className="muted">{t('Could not load')}</span>
           ) : !urls[a.id] ? (
             <Spinner />
           ) : a.kind === 'video' ? (
@@ -448,12 +453,13 @@ export function Timeline({
   }[];
   labels?: Record<string, string>;
 }) {
+  const t = useT();
   return (
-    <ol className="timeline" aria-label="Progress">
+    <ol className="timeline" aria-label={t('Progress')}>
       {[...history].reverse().map((h) => (
         <li key={h.id}>
           <div>
-            <strong>{labels[h.to_status] ?? h.to_status}</strong>{' '}
+            <strong>{t(labels[h.to_status] ?? h.to_status)}</strong>{' '}
             <span className="muted">· {h.by}</span>
           </div>
           {h.reason && <div className="reason">&ldquo;{h.reason}&rdquo;</div>}
@@ -465,9 +471,10 @@ export function Timeline({
 }
 
 export function Comments({ comments }: { comments: ComplaintDetail['comments'] }) {
-  if (!comments.length) return <p className="muted">No messages yet.</p>;
+  const t = useT();
+  if (!comments.length) return <p className="muted">{t('No messages yet.')}</p>;
   return (
-    <ul className="comments" aria-label="Messages">
+    <ul className="comments" aria-label={t('Messages')}>
       {comments.map((c) => (
         <li
           key={c.id}
@@ -499,6 +506,7 @@ export function CommentForm({
   onSent: () => void;
   resource?: 'complaints' | 'parking-reports' | 'neighbour-complaints' | 'service-bookings';
 }) {
+  const t = useT();
   const [body, setBody] = useState('');
   const [internal, setInternal] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -529,7 +537,7 @@ export function CommentForm({
         rows={3}
         maxLength={2000}
         placeholder={internal ? 'Internal note (residents cannot see this)' : 'Write a message'}
-        aria-label="Message"
+        aria-label={t('Message')}
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
@@ -540,7 +548,7 @@ export function CommentForm({
             checked={internal}
             onChange={(e) => setInternal(e.target.checked)}
           />{' '}
-          Internal note — hidden from the resident
+          {t('Internal note — hidden from the resident')}
         </label>
       )}
       {error && <Notice tone="error">{error}</Notice>}
@@ -645,6 +653,7 @@ export function NotificationsList({
   hrefFor: (n: NotificationItem) => string | null;
   navigate: (href: string) => void;
 }) {
+  const t = useT();
   const list = useApi(
     () => api.page<NotificationItem>('/notifications?limit=50', societyId),
     [societyId],
@@ -675,10 +684,10 @@ export function NotificationsList({
             void list.reload();
           }}
         >
-          Mark all as read
+          {t('Mark all as read')}
         </Button>
       )}
-      {items.length === 0 && <p className="muted">No notifications yet.</p>}
+      {items.length === 0 && <p className="muted">{t('No notifications yet.')}</p>}
       <ul className="list">
         {items.map((n) => (
           <li key={n.id}>

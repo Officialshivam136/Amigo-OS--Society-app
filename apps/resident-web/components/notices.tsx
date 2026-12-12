@@ -6,6 +6,7 @@ import { Illustration } from '@amigo/web-core/graphics';
 import { api, useApi } from '@amigo/web-core/client';
 import { useActiveMembership } from '@amigo/web-core/complaints';
 import { BackLink } from '@amigo/web-core/screens';
+import { useT } from '@amigo/web-core/i18n';
 
 export interface SocietyNotice {
   id: string;
@@ -22,6 +23,7 @@ const posted = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
 
 function NoticeRow({ n }: { n: SocietyNotice }) {
+  const t = useT();
   return (
     <Link
       href={`/notices/${n.id}`}
@@ -29,11 +31,11 @@ function NoticeRow({ n }: { n: SocietyNotice }) {
     >
       <span className="row-head">
         <span className="title">{n.title}</span>
-        {n.important && <Badge tone="warn">Important</Badge>}
+        {n.important && <Badge tone="warn">{t('Important')}</Badge>}
       </span>
       <span className="row-sub notice-preview">{n.body}</span>
       <span className="row-ref">
-        From {n.posted_by}, {posted(n.created_at)}
+        {t('From {name}', { name: n.posted_by })}, {posted(n.created_at)}
       </span>
     </Link>
   );
@@ -41,6 +43,7 @@ function NoticeRow({ n }: { n: SocietyNotice }) {
 
 /** Up to three current notices on the home screen. Hidden when there are none. */
 export function HomeNotices({ societyId }: { societyId: string }) {
+  const t = useT();
   const list = useApi(
     () => api.page<SocietyNotice>('/announcements?limit=3', societyId),
     [societyId],
@@ -50,8 +53,8 @@ export function HomeNotices({ societyId }: { societyId: string }) {
   return (
     <section className="stack" aria-labelledby="notices">
       <div className="row between">
-        <h2 id="notices">Notices from your society</h2>
-        <Link href="/notices">See all</Link>
+        <h2 id="notices">{t('Notices from your society')}</h2>
+        <Link href="/notices">{t('See all')}</Link>
       </div>
       <ul className="list">
         {items.map((n) => (
@@ -65,6 +68,7 @@ export function HomeNotices({ societyId }: { societyId: string }) {
 }
 
 export function NoticeBoard() {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const list = useApi(
     async () => (societyId ? api.page<SocietyNotice>('/announcements?limit=50', societyId) : null),
@@ -78,16 +82,16 @@ export function NoticeBoard() {
     );
   return (
     <div className="page stack">
-      <h1>Notices</h1>
+      <h1>{t('Notices')}</h1>
       <p className="muted" style={{ margin: 0 }}>
-        News from your society office: water cuts, repairs, meetings and events.
+        {t('News from your society office: water cuts, repairs, meetings and events.')}
       </p>
       {list.loading && <Spinner />}
       {list.error && <Notice tone="error">{list.error.message}</Notice>}
       {list.data && list.data.items.length === 0 && (
         <div className="empty">
           <Illustration name="notices" />
-          <p>No notices right now. When the office posts one, you get an alert.</p>
+          <p>{t('No notices right now. When the office posts one, you get an alert.')}</p>
         </div>
       )}
       <ul className="list">
@@ -102,6 +106,7 @@ export function NoticeBoard() {
 }
 
 export function NoticeDetail({ id }: { id: string }) {
+  const t = useT();
   const { societyId } = useActiveMembership(['RESIDENT']);
   const n = useApi(
     async () => (societyId ? api.get<SocietyNotice>(`/announcements/${id}`, societyId) : null),
@@ -109,7 +114,7 @@ export function NoticeDetail({ id }: { id: string }) {
   );
   return (
     <div className="page stack">
-      <BackLink href="/notices">All notices</BackLink>
+      <BackLink href="/notices">{t('All notices')}</BackLink>
       {n.loading && <Spinner />}
       {n.error && (
         <Notice tone="info">
@@ -122,15 +127,15 @@ export function NoticeDetail({ id }: { id: string }) {
         <article className="card notice-full stack">
           {n.data.important && (
             <div>
-              <Badge tone="warn">Important</Badge>
+              <Badge tone="warn">{t('Important')}</Badge>
             </div>
           )}
           <h1 style={{ margin: 0 }}>{n.data.title}</h1>
           <p className="muted" style={{ margin: 0 }}>
-            From {n.data.posted_by}, {posted(n.data.created_at)}
+            {t('From {name}', { name: n.data.posted_by })}, {posted(n.data.created_at)}
           </p>
           <p className="notice-text">{n.data.body}</p>
-          {!n.data.is_live && <p className="muted">This notice has ended.</p>}
+          {!n.data.is_live && <p className="muted">{t('This notice has ended.')}</p>}
         </article>
       )}
     </div>

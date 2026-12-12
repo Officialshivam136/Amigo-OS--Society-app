@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Notice, Spinner } from '@amigo/ui';
 import { ApiError, api } from './client';
+import { useT } from './i18n';
 
 interface PushConfig {
   push_enabled: boolean;
@@ -39,6 +40,7 @@ const supported = () =>
 /** Turns phone alerts on or off for THIS browser, and lets the person pick which kinds they want. */
 /** `about` finishes the sentence "when something changes on …", e.g. "your jobs" for providers. */
 export function PhoneAlerts({ about = 'your requests' }: { about?: string } = {}) {
+  const t = useT();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [config, setConfig] = useState<PushConfig | null>(null);
   const [prefs, setPrefs] = useState<Preference[]>([]);
@@ -156,19 +158,20 @@ export function PhoneAlerts({ about = 'your requests' }: { about?: string } = {}
 
   return (
     <Card className="stack">
-      <h2>Phone alerts</h2>
+      <h2>{t('Phone alerts')}</h2>
       {state.kind === 'loading' && <Spinner />}
       {state.kind === 'unavailable' && <p className="muted">{state.reason}</p>}
       {state.kind === 'blocked' && (
         <Notice tone="warn">
-          Alerts are blocked for this site. Allow notifications in your browser&apos;s site
-          settings, then come back here.
+          {t(
+            "Alerts are blocked for this site. Allow notifications in your browser's site settings, then come back here.",
+          )}
         </Notice>
       )}
       {state.kind === 'off' && (
         <>
           <p className="muted">
-            Get a notification on this phone when something changes on {about}.
+            {t('Get a notification on this phone when something changes on {about}.', { about })}
           </p>
           <div>
             <Button onClick={enable} disabled={busy}>
@@ -179,7 +182,7 @@ export function PhoneAlerts({ about = 'your requests' }: { about?: string } = {}
       )}
       {state.kind === 'on' && (
         <>
-          <Notice tone="ok">Phone alerts are on for this device.</Notice>
+          <Notice tone="ok">{t('Phone alerts are on for this device.')}</Notice>
           {prefs.map((p) => (
             <label key={p.category} className="check">
               <input type="checkbox" checked={p.push_enabled} onChange={() => toggle(p)} />{' '}
@@ -188,7 +191,7 @@ export function PhoneAlerts({ about = 'your requests' }: { about?: string } = {}
           ))}
           <div>
             <Button variant="secondary" small onClick={disable} disabled={busy}>
-              Turn off on this device
+              {t('Turn off on this device')}
             </Button>
           </div>
         </>

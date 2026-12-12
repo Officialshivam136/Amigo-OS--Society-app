@@ -414,6 +414,13 @@ The legal text lives in `docs/legal/*.md` so a lawyer can read and edit it. `pnp
 group) and the sign-in line links to them. While the text still has `[FILL IN]` gaps, the page shows a draft banner and
 highlights each gap; both disappear on their own once the gaps are filled.
 
+## Hindi and "your data" (December 2026)
+
+- **Language.** English text is the key: `t('Report a problem')` looks it up in `packages/web-core/src/hi-*.ts` and falls back to the English when a translation is missing, so a half-translated screen still works. `{name}` marks a value filled in at run time; `t.rich` puts a link or bold part into a sentence.
+- **Choosing it.** A small cookie `amigo_lang` (`hi` or `en`). The root layout reads it on the server (`getLang`), sets `<html lang>` and wraps the app in `I18nProvider`, so the first paint is already in the right language. `LanguageSwitch` (sign-in page and Profile) sets the cookie and refreshes.
+- **Covered:** resident app and Amigo Jobs, including the shared screens, sign-in, install help and status labels. **English on purpose:** the office app and staff console, the legal pages, messages from the API (errors), and text that people typed (complaints, notices, names).
+- **Your data.** `GET /auth/me/export` returns everything held about the signed-in person. `POST /auth/me/delete` (body `{"confirm":"DELETE"}`) anonymises the account: name, mobile number, email, vehicles, alerts, devices and sessions are removed; reports, bookings, notices and comments stay with the society as "Deleted user". Refused for the shared demo accounts (403), platform staff (403), the only active admin of a society (409) and a provider with unfinished jobs (409). Rate limited (delete 5/h, export 10/h per person). The ruling on how long society records are kept is a lawyer's decision and is still open.
+
 ## Known limitations (deliberate, to revisit)
 
 - The web refresh is de-duplicated **per web-server process**. With several web instances, two near-simultaneous refreshes of

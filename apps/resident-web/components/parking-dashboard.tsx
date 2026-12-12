@@ -12,6 +12,7 @@ import {
   type SlotItem,
   type VehicleItem,
 } from '@amigo/web-core/parking';
+import { useT } from '@amigo/web-core/i18n';
 
 const TABS = [
   { key: 'open', label: 'Open' },
@@ -21,6 +22,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]['key'];
 
 export function ParkingDashboard() {
+  const t = useT();
   const { me, societyId, current } = useActiveMembership(['RESIDENT']);
 
   if (me.loading)
@@ -32,9 +34,9 @@ export function ParkingDashboard() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Parking</h1>
+        <h1>{t('Parking')}</h1>
         <Notice tone="info">
-          Parking is available once your society office approves your request to join.
+          {t('Parking is available once your society office approves your request to join.')}
         </Notice>
       </div>
     );
@@ -43,9 +45,9 @@ export function ParkingDashboard() {
   return (
     <div className="page stack">
       <div className="row between">
-        <h1>Parking</h1>
+        <h1>{t('Parking')}</h1>
         <Link className="btn small" href="/parking/report">
-          Report an issue
+          {t('Report an issue')}
         </Link>
       </div>
       <Slots societyId={societyId} />
@@ -56,16 +58,17 @@ export function ParkingDashboard() {
 }
 
 function Slots({ societyId }: { societyId: string }) {
+  const t = useT();
   const slots = useApi(() => api.get<SlotItem[]>('/parking-slots/my', societyId), [societyId]);
   if (slots.loading) return <Spinner />;
   if (slots.error) return <Notice tone="error">{slots.error.message}</Notice>;
   const items = slots.data ?? [];
   return (
     <Card className="stack">
-      <h2>My parking slots</h2>
+      <h2>{t('My parking slots')}</h2>
       {items.length === 0 ? (
         <p className="muted">
-          No slot has been allocated to your flat yet. Your society office does this.
+          {t('No slot has been allocated to your flat yet. Your society office does this.')}
         </p>
       ) : (
         <ul className="list">
@@ -73,7 +76,7 @@ function Slots({ societyId }: { societyId: string }) {
             <li key={s.id} className="row between">
               <strong>{s.label}</strong>
               <span className="muted">
-                {s.vehicle ? s.vehicle.registration_number : 'No vehicle assigned'}
+                {s.vehicle ? s.vehicle.registration_number : t('No vehicle assigned')}
               </span>
             </li>
           ))}
@@ -84,6 +87,7 @@ function Slots({ societyId }: { societyId: string }) {
 }
 
 function Vehicles({ societyId, canAdd }: { societyId: string; canAdd: boolean }) {
+  const t = useT();
   const list = useApi(
     () => api.get<VehicleItem[]>('/vehicles?status=ACTIVE&limit=50', societyId),
     [societyId],
@@ -137,10 +141,10 @@ function Vehicles({ societyId, canAdd }: { societyId: string; canAdd: boolean })
   return (
     <Card className="stack">
       <div className="row between">
-        <h2>My vehicles</h2>
+        <h2>{t('My vehicles')}</h2>
         {canAdd && !adding && (
           <Button small variant="secondary" onClick={() => setAdding(true)}>
-            Add vehicle
+            {t('Add vehicle')}
           </Button>
         )}
       </div>
@@ -166,19 +170,19 @@ function Vehicles({ societyId, canAdd }: { societyId: string; canAdd: boolean })
               {v.slot && (
                 <>
                   {' '}
-                  <Badge tone="ok">Slot {v.slot.label}</Badge>
+                  <Badge tone="ok">{t('Slot {label}', { label: v.slot.label })}</Badge>
                 </>
               )}
             </span>
             <Button small variant="link" onClick={() => remove(v)}>
-              Remove
+              {t('Remove')}
             </Button>
           </li>
         ))}
       </ul>
       {adding && (
         <form className="stack" onSubmit={add} noValidate>
-          <Field label="Registration number" hint="(for example MH12 AB 1234)">
+          <Field label={t('Registration number')} hint={t('(for example MH12 AB 1234)')}>
             <TextInput
               value={reg}
               maxLength={20}
@@ -186,7 +190,7 @@ function Vehicles({ societyId, canAdd }: { societyId: string; canAdd: boolean })
               onChange={(e) => setReg(e.target.value.toUpperCase())}
             />
           </Field>
-          <Field label="Type">
+          <Field label={t('Type')}>
             <Select value={type} onChange={(e) => setType(e.target.value as VehicleType)}>
               {Object.entries(VEHICLE_TYPE_LABEL).map(([k, label]) => (
                 <option key={k} value={k}>
@@ -195,10 +199,10 @@ function Vehicles({ societyId, canAdd }: { societyId: string; canAdd: boolean })
               ))}
             </Select>
           </Field>
-          <Field label="Make and model" hint="(optional)">
+          <Field label={t('Make and model')} hint={t('(optional)')}>
             <TextInput value={model} maxLength={60} onChange={(e) => setModel(e.target.value)} />
           </Field>
-          <Field label="Colour" hint="(optional)">
+          <Field label={t('Colour')} hint={t('(optional)')}>
             <TextInput value={colour} maxLength={30} onChange={(e) => setColour(e.target.value)} />
           </Field>
           {error && <Notice tone="error">{error}</Notice>}
@@ -214,7 +218,7 @@ function Vehicles({ societyId, canAdd }: { societyId: string; canAdd: boolean })
                 setError(null);
               }}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
           </div>
         </form>
@@ -225,6 +229,7 @@ function Vehicles({ societyId, canAdd }: { societyId: string; canAdd: boolean })
 }
 
 function Reports({ societyId }: { societyId: string }) {
+  const t = useT();
   const [tab, setTab] = useState<Tab>('open');
   const [items, setItems] = useState<ParkingReportListItem[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -256,20 +261,20 @@ function Reports({ societyId }: { societyId: string }) {
   }, [load]);
 
   return (
-    <section className="stack" aria-label="Parking reports">
-      <h2>My parking reports</h2>
-      <div className="chips" role="tablist" aria-label="Filter by status">
-        {TABS.map((t) => (
+    <section className="stack" aria-label={t('Parking reports')}>
+      <h2>{t('My parking reports')}</h2>
+      <div className="chips" role="tablist" aria-label={t('Filter by status')}>
+        {TABS.map((tb) => (
           <button
-            key={t.key}
+            key={tb.key}
             type="button"
             role="tab"
             className="chip"
-            aria-pressed={tab === t.key}
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
+            aria-pressed={tab === tb.key}
+            aria-selected={tab === tb.key}
+            onClick={() => setTab(tb.key)}
           >
-            {t.label}
+            {t(tb.label)}
           </button>
         ))}
       </div>
@@ -277,7 +282,7 @@ function Reports({ societyId }: { societyId: string }) {
         <Notice tone="error">
           {error}{' '}
           <Button variant="link" onClick={() => load()}>
-            Try again
+            {t('Try again')}
           </Button>
         </Notice>
       )}
@@ -300,7 +305,9 @@ function Reports({ societyId }: { societyId: string }) {
                 {r.vehicle_registration && <span className="plate">{r.vehicle_registration}</span>}
               </span>
               <span className="row-sub">
-                <span className="muted">Reported {formatDateTime(r.created_at)}</span>
+                <span className="muted">
+                  {t('Reported {when}', { when: formatDateTime(r.created_at) })}
+                </span>
                 <span className="grow" />
                 <span className="row-ref">{r.report_number}</span>
               </span>
@@ -311,7 +318,7 @@ function Reports({ societyId }: { societyId: string }) {
       {loading && <Spinner />}
       {!loading && cursor && (
         <Button variant="secondary" block onClick={() => load(cursor)}>
-          Show more
+          {t('Show more')}
         </Button>
       )}
     </section>
