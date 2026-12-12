@@ -19,6 +19,7 @@ import {
 } from '@amigo/web-core/services';
 import { useAdmin } from './admin-shell';
 import { ServicesTabs } from './services-tabs';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function ServiceBookingView({ id }: { id: string }) {
   const { societyId, isAdmin } = useAdmin();
@@ -38,7 +39,7 @@ export function ServiceBookingView({ id }: { id: string }) {
         <Notice tone="error">
           {detail.error.status === 404 ? 'That booking does not exist.' : detail.error.message}
         </Notice>
-        <Link href="/services">← All bookings</Link>
+        <BackLink href="/services">All bookings</BackLink>
       </div>
     );
   }
@@ -49,9 +50,7 @@ export function ServiceBookingView({ id }: { id: string }) {
   return (
     <div className="stack">
       <ServicesTabs />
-      <Link href="/services" className="muted">
-        ← All bookings
-      </Link>
+      <BackLink href="/services">All bookings</BackLink>
       <div>
         <h1>
           {b.booking_number} · {b.category}

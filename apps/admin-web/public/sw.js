@@ -1,7 +1,7 @@
 /* Admin service worker: an offline page for navigations, and phone alerts.
  * It caches ONLY the offline page: no signed-in page or API response is ever stored. */
 const OFFLINE_URL = '/offline.html';
-const CACHE = 'amigo-admin-offline-v1';
+const CACHE = 'amigo-admin-offline-v2';
 const DEEP_LINK = (type, id) =>
   type === 'Complaint'
     ? '/complaints/' + id

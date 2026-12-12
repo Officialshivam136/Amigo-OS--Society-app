@@ -17,6 +17,7 @@ import {
   useActiveMembership,
   type ComplaintDetail,
 } from '@amigo/web-core/complaints';
+import { BackLink } from '@amigo/web-core/screens';
 
 function useAction(onDone: () => void) {
   const [busy, setBusy] = useState(false);
@@ -73,9 +74,7 @@ export function RequestDetail({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <Link href="/requests" className="muted">
-        ← My requests
-      </Link>
+      <BackLink href="/requests">My requests</BackLink>
       <div>
         <h1>{c.title}</h1>
         <div className="meta">

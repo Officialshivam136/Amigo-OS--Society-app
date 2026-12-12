@@ -376,6 +376,35 @@ guide is `docs/DEPLOY.md`, the security review `docs/security-review.md`, and th
 - **Vercel config.** `vercel.json` in each app folder: install at the workspace root, build with
   `pnpm --filter <app>... build` (the app plus the workspace packages it needs), and a daily cron for the API.
 
+## Phone-ready apps (December 2026)
+
+Checked at Android phone size (412 x 915) in Chrome on production builds. Design note:
+`docs/superpowers/specs/2026-12-10-phone-ready-apps-design.md`.
+
+- **App states** (`@amigo/web-core/screens`): `PageLoading` (grey placeholder cards, in each app's
+  `app/(app)/loading.tsx`, so a tap on the bottom bar answers at once while the bar stays on screen; Next shows it
+  instantly only in production builds, where links are prefetched), `ErrorScreen` (`error.tsx` and
+  `global-error.tsx`, with "Try again"; it says "You're offline" when the phone has no connection), `NotFoundScreen`
+  (`app/not-found.tsx`, also in the staff console), `OfflineBanner` (root layout of the three phone apps) and
+  `BackLink` (every inner screen; replaces the old "← Back" text links, 44px tall).
+- **Touch sizing:** one `@media (pointer: coarse)` block in `packages/ui/src/styles.css` gives buttons, chips, fields
+  and checkbox labels a 44px minimum on touch screens. Mouse users keep the compact office sizes.
+- **Amigo Jobs** got its own stylesheet (`apps/provider-web/app/provider.css`): the resident app's palette and cards
+  with a dark app bar (`#14201e`, also the phone's status-bar colour), icons in the bottom bar, an icon empty state,
+  and sign-out moved to Profile as in the resident app. A job waiting for the provider's answer reads "New job,
+  please reply" (`BookingStatusBadge provider`), with a brass edge on its card.
+- **Install sheet:** each phone app's manifest lists phone screenshots (`public/screenshots/`, 824 x 1830) so Android
+  shows the richer install sheet; the office also has a wide one. Amigo Jobs gained shortcuts (Jobs, Alerts). Each
+  offline page now names its own app.
+- **Motion and graphics (resident app and Amigo Jobs):** `@amigo/web-core/splash` shows a short branded opening once per app launch (house mark drawn line by line; a swinging wrench on the dark Jobs theme), kept in `sessionStorage` so reloads in the same session skip it; the fade-out is pure CSS so it ends even if scripts are slow. `@amigo/web-core/graphics` holds the animated empty-state illustrations (`Illustration`: requests, notices, jobs) and the drawn tick with a small burst (`SuccessMark`) on the four "sent" screens. Screens and list rows ease in, the active bottom-bar icon pops, and buttons, chips and cards give under a finger (touch screens only). The office app is left alone: motion rules are scoped to pages that have a bottom bar. All of it stops under `prefers-reduced-motion`.
+- **Charts on phones:** the office trend chart scrolls sideways on narrow screens and now opens at the newest days.
+- **Checks:** `e2e-stack` covers the not-found screens, manifest screenshots (served at their declared pixel size),
+  provider shortcuts and status-bar colour, and offline page names. The phone-size pass (overflow, tap targets, page
+  errors, loading and offline behaviour) was run with headless Chrome against the demo data; it is not part of CI.
+- Production builds over `http://localhost` work: Chrome treats localhost as secure, so the production CSP's
+  `upgrade-insecure-requests` and the `Secure` cookies do not get in the way. A phone on the same Wi-Fi reaching the
+  PC by IP address would need https.
+
 ## Known limitations (deliberate, to revisit)
 
 - The web refresh is de-duplicated **per web-server process**. With several web instances, two near-simultaneous refreshes of

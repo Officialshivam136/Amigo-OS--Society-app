@@ -15,6 +15,7 @@ import {
   useActiveMembership,
 } from '@amigo/web-core/complaints';
 import { NeighbourStatusBadge, type NeighbourCaseDetail } from '@amigo/web-core/neighbour';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function NeighbourDetailView({ id }: { id: string }) {
   const { me, societyId } = useActiveMembership(['RESIDENT']);
@@ -75,9 +76,7 @@ export function NeighbourDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <Link href="/neighbour" className="muted">
-        ← My private cases
-      </Link>
+      <BackLink href="/neighbour">My private cases</BackLink>
       <div>
         <h1>{c.category_label}</h1>
         <div className="meta">

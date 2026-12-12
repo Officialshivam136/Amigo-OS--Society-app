@@ -6,3 +6,4 @@ export * from './labels';
 export * from './parking';
 export * from './neighbour';
 export * from './services';
+export * from './safe-redirect';

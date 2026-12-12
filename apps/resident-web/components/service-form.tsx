@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { TIME_WINDOWS } from '@amigo/shared';
 import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/ui';
+import { SuccessMark } from '@amigo/web-core/graphics';
 import { ApiError, api, useApi } from '@amigo/web-core/client';
 import { UploadPicker, useActiveMembership, useUploads } from '@amigo/web-core/complaints';
 import { Stars, type ProviderCard, type ServiceCategory } from '@amigo/web-core/services';
@@ -113,6 +114,7 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
   if (done) {
     return (
       <div className="page stack">
+        <SuccessMark />
         <Notice tone="ok">
           <strong>Your request was sent.</strong>
           <div>Reference: {done.booking_number}</div>

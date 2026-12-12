@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { BOOKING_STAFF_STATUS_LABEL, formatRupees } from '@amigo/shared';
 import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/ui';
 import { api, useApi } from '@amigo/web-core/client';
@@ -25,6 +25,8 @@ import {
   useRunner,
   type BookingDetail,
 } from '@amigo/web-core/services';
+import { SuccessMark } from '@amigo/web-core/graphics';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function JobDetailView({ id }: { id: string }) {
   const { me, societyId } = useActiveMembership(['PROVIDER']);
@@ -36,6 +38,17 @@ export function JobDetailView({ id }: { id: string }) {
     [societyId, id],
   );
   const runner = useRunner(() => void detail.reload());
+  // A short "done" moment after the provider sends a quotation or marks the job finished.
+  const [sent, setSent] = useState<string | null>(null);
+  useEffect(() => {
+    if (!sent) return;
+    const t = setTimeout(() => setSent(null), 2200);
+    return () => clearTimeout(t);
+  }, [sent]);
+  const finished = (text: string) => () => {
+    setSent(text);
+    void detail.reload();
+  };
 
   if (me.loading || detail.loading)
     return (
@@ -66,15 +79,19 @@ export function JobDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <Link href="/" className="muted">
-        ← Your jobs
-      </Link>
+      <BackLink href="/">Your jobs</BackLink>
+      {sent && (
+        <div className="success-note" role="status">
+          <SuccessMark />
+          <strong>{sent}</strong>
+        </div>
+      )}
       <div>
         <h1>
           {b.category} · {b.resident?.flat}
         </h1>
         <div className="meta">
-          <BookingStatusBadge status={b.status} staff />
+          <BookingStatusBadge status={b.status} provider />
           <span className="muted">{b.booking_number}</span>
           {b.approved_total_paise !== null && (
             <span className="muted">Agreed {formatRupees(b.approved_total_paise)}</span>
@@ -141,7 +158,7 @@ export function JobDetailView({ id }: { id: string }) {
           societyId={societyId}
           bookingId={b.id}
           revising={revising}
-          onDone={() => void detail.reload()}
+          onDone={finished('Quotation sent')}
         />
       )}
 
@@ -163,7 +180,7 @@ export function JobDetailView({ id }: { id: string }) {
         <CompleteForm
           societyId={societyId}
           bookingId={b.id}
-          onDone={() => void detail.reload()}
+          onDone={finished('Marked as done')}
           priceLine={
             b.approved_total_paise !== null
               ? `Agreed price: ${formatRupees(b.approved_total_paise)}`

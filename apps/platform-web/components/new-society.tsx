@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Button, Card, Field, Notice, Spinner, TextInput } from '@amigo/ui';
 import { ApiError, api } from '@amigo/web-core/client';
 import { toE164 } from './types';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function NewSociety() {
   const router = useRouter();
@@ -61,9 +61,7 @@ export function NewSociety() {
 
   return (
     <form className="stack" onSubmit={submit} noValidate style={{ maxWidth: 640 }}>
-      <Link href="/" className="muted">
-        ← Societies
-      </Link>
+      <BackLink href="/">Societies</BackLink>
       <h1>Onboard a society</h1>
       <p className="muted">
         This creates the society, its standard complaint and service categories, and its first

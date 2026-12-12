@@ -15,6 +15,7 @@ import {
   useActiveMembership,
 } from '@amigo/web-core/complaints';
 import { ParkingStatusBadge, type ParkingReportDetail } from '@amigo/web-core/parking';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function ParkingReportDetailView({ id }: { id: string }) {
   const { me, societyId } = useActiveMembership(['RESIDENT']);
@@ -75,9 +76,7 @@ export function ParkingReportDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <Link href="/parking" className="muted">
-        ← Parking
-      </Link>
+      <BackLink href="/parking">Parking</BackLink>
       <div>
         <h1>{r.category_label}</h1>
         <div className="meta">

@@ -10,6 +10,7 @@ import {
   type NeighbourCategory,
 } from '@amigo/shared';
 import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/ui';
+import { SuccessMark } from '@amigo/web-core/graphics';
 import { ApiError, api } from '@amigo/web-core/client';
 import { UploadPicker, useActiveMembership, useUploads } from '@amigo/web-core/complaints';
 
@@ -114,6 +115,7 @@ export function NeighbourForm() {
   if (done) {
     return (
       <div className="page stack">
+        <SuccessMark />
         <Notice tone="ok">
           <strong>Your private complaint was received.</strong>
           <div>Reference: {done.case_number}</div>

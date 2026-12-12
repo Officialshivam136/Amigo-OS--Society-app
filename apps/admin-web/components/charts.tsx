@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 /** Two series, colour-checked for colour-blind readers (validated as a pair on white). */
 export const SERIES = { raised: '#d97706', resolved: '#0d9488' } as const;
@@ -66,6 +66,12 @@ export function TrendChart({
   // Show at most ~8 axis labels so they never collide.
   const every = Math.ceil(points.length / 8);
   const hp = hover === null ? null : points[hover];
+  // On a narrow screen the plot scrolls sideways: start at the newest days, where people look first.
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [points]);
 
   return (
     <figure className="chart">
@@ -77,8 +83,22 @@ export function TrendChart({
           <i style={{ background: SERIES.resolved }} /> {labels.resolved}
         </span>
       </div>
-      <div className="chart-scroll">
+      <div className="chart-scroll" ref={scroller}>
         <div className="chart-plot">
+          {/* The axis numbers stay put while the plot scrolls sideways on a phone. */}
+          <div
+            className="chart-yaxis"
+            style={{ width: `${(pad.l / W) * 100}%` }}
+            aria-hidden="true"
+          >
+            <svg viewBox={`0 0 ${pad.l} ${H}`}>
+              {ticks.map((t) => (
+                <text key={t} x={pad.l - 6} y={y(t) + 4} className="chart-tick" textAnchor="end">
+                  {Number.isInteger(t) ? t : t.toFixed(1)}
+                </text>
+              ))}
+            </svg>
+          </div>
           <svg
             viewBox={`0 0 ${W} ${H}`}
             role="img"
@@ -97,9 +117,6 @@ export function TrendChart({
                   y2={y(t)}
                   className={t === 0 ? 'chart-base' : 'chart-grid'}
                 />
-                <text x={pad.l - 6} y={y(t) + 4} className="chart-tick" textAnchor="end">
-                  {Number.isInteger(t) ? t : t.toFixed(1)}
-                </text>
               </g>
             ))}
             {points.map((p, i) => {

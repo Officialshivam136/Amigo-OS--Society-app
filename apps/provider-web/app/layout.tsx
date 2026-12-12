@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import '@amigo/ui/styles.css';
+import './provider.css';
 import { INSTALL_BOOT, TEXT_SIZE_BOOT } from '@amigo/web-core/boot';
+import { Icon } from '@amigo/ui';
+import { OfflineBanner } from '@amigo/web-core/screens';
+import { SplashScreen } from '@amigo/web-core/splash';
 import { RegisterServiceWorker } from '@/components/register-sw';
 
 export const metadata: Metadata = {
@@ -19,7 +23,7 @@ export const metadata: Metadata = {
   appleWebApp: { title: 'Amigo Jobs', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#14201e', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -28,6 +32,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_BOOT + INSTALL_BOOT }} />
         <RegisterServiceWorker />
         {children}
+        <OfflineBanner />
+        <SplashScreen
+          tone="dark"
+          name="Amigo Jobs"
+          tagline="Jobs from your societies"
+          mark={<Icon name="wrench" size={72} className="splash-wrench" />}
+        />
       </body>
     </html>
   );

@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { NEIGHBOUR_CATEGORY_LABEL } from '@amigo/shared';
 import { Badge, Button, Card, Field, Notice, Select, Spinner } from '@amigo/ui';
@@ -19,6 +18,7 @@ import {
   type NeighbourCaseDetail,
 } from '@amigo/web-core/neighbour';
 import { useAdmin } from './admin-shell';
+import { BackLink } from '@amigo/web-core/screens';
 
 interface Handler {
   membership_id: string;
@@ -90,7 +90,7 @@ export function NeighbourCaseView({ id }: { id: string }) {
             ? 'Case not found, or you are not authorised to see it.'
             : detail.error.message}
         </Notice>
-        <Link href="/neighbour">← Private cases</Link>
+        <BackLink href="/neighbour">Private cases</BackLink>
       </div>
     );
   }
@@ -100,9 +100,7 @@ export function NeighbourCaseView({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <Link href="/neighbour" className="muted">
-        ← Private cases
-      </Link>
+      <BackLink href="/neighbour">Private cases</BackLink>
       <div>
         <h1>{NEIGHBOUR_CATEGORY_LABEL[c.category as keyof typeof NEIGHBOUR_CATEGORY_LABEL]}</h1>
         <div className="meta">

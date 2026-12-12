@@ -19,6 +19,9 @@ Amigo staff member running the session.
 - [ ] With the phone in flight mode, opening the installed app shows "You are offline" with a Try again button, not
       a browser error.
 - [ ] "Share with your neighbours" opens the phone's share sheet (or WhatsApp) with the install link.
+- [ ] On Android, Chrome's install sheet shows the app's screenshots (two phone screens per app).
+- [ ] Turning off the connection while the app is open shows "You're offline. Changes won't be saved until you
+      reconnect." above the bottom bar; it disappears when the connection returns.
 
 ## 2. Signing in
 
@@ -84,6 +87,12 @@ Amigo staff member running the session.
       cut off.
 - [ ] A resident who has never seen the app can report a problem without help. Note where they hesitated.
 - [ ] Help pages answer "how do I…" for each feature.
+- [ ] Every inner screen (a request, a booking, a job, a notice) has a back button at the top that is easy to tap
+      with a thumb; the installed app has no browser back button.
+- [ ] On a slow connection, tapping the bottom bar shows grey placeholder cards straight away, then the screen.
+- [ ] A mistyped address in any app shows "We couldn't find that page" with a Go to home button.
+- [ ] Amigo Jobs looks like the resident app: dark top bar, icons in the bottom bar, a new job marked "New job,
+      please reply".
 
 ## Production launch gate (engineering.md section 26)
 
@@ -91,7 +100,7 @@ Status on 10 December 2026, before deployment. Update it after UAT.
 
 | Gate item | Status |
 |---|---|
-| All P0 modules functional | Built and covered by tests (API suite, tenant-isolation tests, 206-check `e2e-stack`) |
+| All P0 modules functional | Built and covered by tests (API suite, tenant-isolation tests, 221-check `e2e-stack`) |
 | Android application builds | **Deferred by decision:** the pilot ships as an installable web app (PWA) |
 | Admin dashboard operational | Yes, locally |
 | Provider portal operational | Yes, locally |

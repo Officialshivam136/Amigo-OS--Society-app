@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from 'next';
 import '@amigo/ui/styles.css';
 import './resident.css';
 import { INSTALL_BOOT, TEXT_SIZE_BOOT } from '@amigo/web-core/boot';
+import { OfflineBanner } from '@amigo/web-core/screens';
+import { HouseMark, SplashScreen } from '@amigo/web-core/splash';
 import { RegisterServiceWorker } from '@/components/register-sw';
 
 export const metadata: Metadata = {
@@ -30,6 +32,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_BOOT + INSTALL_BOOT }} />
         <RegisterServiceWorker />
         {children}
+        <OfflineBanner />
+        <SplashScreen name="Amigo" tagline="Your society, in your pocket" mark={<HouseMark />} />
       </body>
     </html>
   );

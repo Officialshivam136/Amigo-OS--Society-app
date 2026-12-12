@@ -157,15 +157,21 @@ const TONE: Partial<Record<BookingStatus, 'ok' | 'warn' | 'bad'>> = {
   CLOSED: 'ok',
 };
 
-/** `staff` picks the neutral wording used by the provider and the office. */
+/**
+ * `staff` picks the neutral wording used by the provider and the office. `provider` adds the one
+ * status that reads differently to the provider themselves: a job waiting for their answer.
+ */
 export function BookingStatusBadge({
   status,
   staff = false,
+  provider = false,
 }: {
   status: BookingStatus;
   staff?: boolean;
+  provider?: boolean;
 }) {
-  const labels = staff ? BOOKING_STAFF_STATUS_LABEL : BOOKING_STATUS_LABEL;
+  if (provider && status === 'ASSIGNED') return <Badge tone="warn">New job, please reply</Badge>;
+  const labels = staff || provider ? BOOKING_STAFF_STATUS_LABEL : BOOKING_STATUS_LABEL;
   return <Badge tone={TONE[status]}>{labels[status]}</Badge>;
 }
 

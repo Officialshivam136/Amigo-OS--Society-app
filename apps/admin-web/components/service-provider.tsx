@@ -15,6 +15,7 @@ import {
 } from '@amigo/web-core/services';
 import { useAdmin } from './admin-shell';
 import { ServicesTabs } from './services-tabs';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function ServiceProviderView({ id }: { id: string }) {
   const { societyId, isAdmin } = useAdmin();
@@ -39,7 +40,7 @@ export function ServiceProviderView({ id }: { id: string }) {
         <Notice tone="error">
           {detail.error.status === 404 ? 'That provider does not exist.' : detail.error.message}
         </Notice>
-        <Link href="/services/providers">← Providers</Link>
+        <BackLink href="/services/providers">Providers</BackLink>
       </div>
     );
   }
@@ -49,9 +50,7 @@ export function ServiceProviderView({ id }: { id: string }) {
   return (
     <div className="stack">
       <ServicesTabs />
-      <Link href="/services/providers" className="muted">
-        ← Providers
-      </Link>
+      <BackLink href="/services/providers">Providers</BackLink>
       <div>
         <h1>{p.business_name}</h1>
         <div className="meta">

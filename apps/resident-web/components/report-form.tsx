@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 import { EMERGENCY_NOTICE, type ComplaintPriority } from '@amigo/shared';
 import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/ui';
+import { SuccessMark } from '@amigo/web-core/graphics';
 import { ApiError, api, useApi } from '@amigo/web-core/client';
 import {
   LOCATION_LABEL,
@@ -117,6 +118,7 @@ export function ReportForm() {
   if (done) {
     return (
       <div className="page stack">
+        <SuccessMark />
         <Notice tone="ok">
           <strong>Your report was sent.</strong>
           <div>Reference: {done.complaint_number}</div>
