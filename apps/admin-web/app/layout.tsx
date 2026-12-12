@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import '@amigo/ui/styles.css';
 import './admin.css';
 import { INSTALL_BOOT, TEXT_SIZE_BOOT } from '@amigo/web-core/boot';
+import { OfflineBanner } from '@amigo/web-core/screens';
 import { RegisterServiceWorker } from '@/components/register-sw';
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_BOOT + INSTALL_BOOT }} />
         <RegisterServiceWorker />
         {children}
+        <OfflineBanner />
       </body>
     </html>
   );

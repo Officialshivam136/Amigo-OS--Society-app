@@ -22,6 +22,23 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#0f766e',
     categories: ['lifestyle', 'utilities'],
     icons,
+    // Phone-shaped screenshots make Android show the richer install sheet.
+    screenshots: [
+      {
+        src: '/screenshots/home.png',
+        sizes: '824x1830',
+        type: 'image/png',
+        form_factor: 'narrow',
+        label: 'Home: your flat, open requests and society notices',
+      },
+      {
+        src: '/screenshots/requests.png',
+        sizes: '824x1830',
+        type: 'image/png',
+        form_factor: 'narrow',
+        label: 'Your requests and where each one stands',
+      },
+    ],
     // Long-press the app icon to jump straight to these.
     shortcuts: [
       { name: 'Report a problem', url: '/report', icons: [icons[0]] },

@@ -11,6 +11,7 @@ import {
   useMe,
   type MeResponse,
 } from '@amigo/web-core/client';
+import { Illustration } from '@amigo/web-core/graphics';
 import { useUnreadCount, type ComplaintListItem } from '@amigo/web-core/complaints';
 import { HomeNotices } from './notices';
 import { RequestRow } from './requests-list';
@@ -363,6 +364,7 @@ function RecentRequests({ societyId }: { societyId: string }) {
       {list.error && <Notice tone="error">{list.error.message}</Notice>}
       {list.data && list.data.length === 0 && (
         <div className="empty">
+          <Illustration name="requests" />
           <p>Nothing reported yet.</p>
           <Link href="/report">Report a problem</Link>
         </div>

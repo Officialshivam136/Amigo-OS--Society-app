@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Badge, Button, Card, Field, Notice, Spinner, TextInput } from '@amigo/ui';
-import { ApiError, api, useApi } from '@amigo/web-core/client';
+import { ApiError, LogoutButton, api, useApi } from '@amigo/web-core/client';
 import { useActiveMembership } from '@amigo/web-core/complaints';
 import { Stars, type ProviderSelf } from '@amigo/web-core/services';
 import { InstallPanel } from '@amigo/web-core/install';
@@ -31,13 +31,19 @@ export function ProfileView() {
           Your account is not linked to a society yet. Ask the society office to add you as a
           provider using this mobile number.
         </Notice>
+        <div className="profile-logout">
+          <LogoutButton />
+        </div>
       </div>
     );
   }
   if (profile.error)
     return (
-      <div className="page">
+      <div className="page stack">
         <Notice tone="error">{profile.error.message}</Notice>
+        <div className="profile-logout">
+          <LogoutButton />
+        </div>
       </div>
     );
   const p = profile.data;
@@ -63,9 +69,14 @@ export function ProfileView() {
 
   return (
     <div className="page stack">
-      <div>
-        <h1>{p.business_name}</h1>
-        <p className="muted">{current?.society.name}</p>
+      <div className="profile-head">
+        <span className="profile-initials" aria-hidden="true">
+          {initials(p.business_name)}
+        </span>
+        <div>
+          <h1>{p.business_name}</h1>
+          <p className="muted">{current?.society.name}</p>
+        </div>
       </div>
 
       {p.verification_status === 'PENDING' && (
@@ -139,6 +150,14 @@ export function ProfileView() {
         </dl>
       </Card>
       <InstallPanel appName="Amigo Jobs" className="card stack" />
+      <div className="profile-logout">
+        <LogoutButton />
+      </div>
     </div>
   );
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }

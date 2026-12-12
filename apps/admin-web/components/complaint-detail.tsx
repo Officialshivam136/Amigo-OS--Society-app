@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Card, Field, Notice, Select, Spinner } from '@amigo/ui';
 import { ApiError, api, useApi } from '@amigo/web-core/client';
@@ -17,6 +16,7 @@ import {
   type ComplaintDetail,
 } from '@amigo/web-core/complaints';
 import { useAdmin } from './admin-shell';
+import { BackLink } from '@amigo/web-core/screens';
 
 interface Assignee {
   membership_id: string;
@@ -64,7 +64,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
         <Notice tone="error">
           {detail.error.status === 404 ? 'Complaint not found.' : detail.error.message}
         </Notice>
-        <Link href="/complaints">← All complaints</Link>
+        <BackLink href="/complaints">All complaints</BackLink>
       </div>
     );
   }
@@ -73,9 +73,7 @@ export function ComplaintDetailView({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <Link href="/complaints" className="muted">
-        ← {isAdmin ? 'All complaints' : 'My assignments'}
-      </Link>
+      <BackLink href="/complaints">{isAdmin ? 'All complaints' : 'My assignments'}</BackLink>
       <div>
         <h1>{c.title}</h1>
         <div className="meta">

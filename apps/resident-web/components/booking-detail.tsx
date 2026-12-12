@@ -22,6 +22,7 @@ import {
   useRunner,
   type BookingDetail,
 } from '@amigo/web-core/services';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function BookingDetailView({ id }: { id: string }) {
   const { me, societyId } = useActiveMembership(['RESIDENT']);
@@ -62,9 +63,7 @@ export function BookingDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <Link href="/services" className="muted">
-        ← Home services
-      </Link>
+      <BackLink href="/services">Home services</BackLink>
       <div>
         <h1>{b.category}</h1>
         <div className="meta">

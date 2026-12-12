@@ -25,6 +25,7 @@ import {
   useRunner,
   type BookingDetail,
 } from '@amigo/web-core/services';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function JobDetailView({ id }: { id: string }) {
   const { me, societyId } = useActiveMembership(['PROVIDER']);
@@ -66,15 +67,13 @@ export function JobDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <Link href="/" className="muted">
-        ← Your jobs
-      </Link>
+      <BackLink href="/">Your jobs</BackLink>
       <div>
         <h1>
           {b.category} · {b.resident?.flat}
         </h1>
         <div className="meta">
-          <BookingStatusBadge status={b.status} staff />
+          <BookingStatusBadge status={b.status} provider />
           <span className="muted">{b.booking_number}</span>
           {b.approved_total_paise !== null && (
             <span className="muted">Agreed {formatRupees(b.approved_total_paise)}</span>

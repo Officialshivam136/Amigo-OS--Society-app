@@ -13,7 +13,10 @@
     "./services": "./src/services.tsx",
     "./boot": "./src/boot.ts",
     "./security-headers": "./src/security-headers.ts",
-    "./install": "./src/install.tsx"
+    "./install": "./src/install.tsx",
+    "./screens": "./src/screens.tsx",
+    "./graphics": "./src/graphics.tsx",
+    "./splash": "./src/splash.tsx"
   },
   "peerDependencies": {
     "next": "^16",

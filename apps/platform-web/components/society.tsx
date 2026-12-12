@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Badge, Button, Card, Field, Notice, Spinner, TextInput } from '@amigo/ui';
 import { ApiError, api, useApi } from '@amigo/web-core/client';
 import { formatDateTime } from '@amigo/web-core/complaints';
 import { ROLE_LABEL, toE164, type SocietyDetail } from './types';
+import { BackLink } from '@amigo/web-core/screens';
 
 export function SocietyView({ id }: { id: string }) {
   const detail = useApi(() => api.get<SocietyDetail>(`/platform/societies/${id}`), [id]);
@@ -32,7 +32,7 @@ export function SocietyView({ id }: { id: string }) {
         <Notice tone="error">
           {detail.error.status === 404 ? 'That society does not exist.' : detail.error.message}
         </Notice>
-        <Link href="/">← Societies</Link>
+        <BackLink href="/">Societies</BackLink>
       </div>
     );
   }
@@ -41,9 +41,7 @@ export function SocietyView({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <Link href="/" className="muted">
-        ← Societies
-      </Link>
+      <BackLink href="/">Societies</BackLink>
       <div className="row between">
         <div>
           <h1>{s.name}</h1>

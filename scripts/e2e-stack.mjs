@@ -96,6 +96,13 @@ async function signIn(b, mobile) {
 
 const api = (b, path, opts) => b.fetch(`/api/proxy${path}`, opts);
 
+/** The app's own "page not found" screen, not Next's default one. */
+async function notFoundShown(b) {
+  const r = await b.fetch('/this-page-does-not-exist');
+  const text = r.text.replaceAll('<!-- -->', '').replaceAll('&#x27;', "'");
+  return { ok: r.status === 404 && text.includes("We couldn't find that page"), status: r.status };
+}
+
 // ---------------------------------------------------------------- pages
 const anon = new Browser(ADMIN);
 const home = await anon.fetch('/');
@@ -156,6 +163,29 @@ for (const { app, base, name } of APPS) {
     files.every((st) => st === 200),
     files.join(','),
   );
+  const offline = await fetch(base + '/offline.html').then((r) => r.text());
+  check(
+    `${app}: offline page names the app`,
+    offline.includes(`${name} needs an internet connection`),
+  );
+  // Android shows a richer install sheet when the manifest has phone-shaped screenshots.
+  const shots = m.json?.screenshots ?? [];
+  const shotOk = await Promise.all(
+    shots.map(async (shot) => {
+      const r = await fetch(base + shot.src);
+      const png = Buffer.from(await r.arrayBuffer());
+      return (
+        r.status === 200 &&
+        png.length > 24 &&
+        `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}` === shot.sizes
+      );
+    }),
+  );
+  check(
+    `${app}: install sheet screenshots are served at their declared sizes`,
+    shots.some((shot) => shot.form_factor === 'narrow') && shotOk.every(Boolean),
+    JSON.stringify(shots.map((shot) => [shot.src, shot.sizes])),
+  );
   const sw = await fetch(base + '/sw.js');
   const swText = await sw.text();
   check(
@@ -186,11 +216,35 @@ for (const { app, base, name } of APPS) {
       ? login.text.includes('Use the demo account') && login.text.includes(DEMO.code)
       : !login.text.includes('Use the demo account'),
   );
+  const missing = await notFoundShown(b);
+  check(
+    `${app}: unknown page shows the app's not-found screen`,
+    missing.ok,
+    String(missing.status),
+  );
 }
+const jobsApp = new Browser('http://localhost:3002');
+const jobsManifest = (await jobsApp.fetch('/manifest.webmanifest')).json;
+check(
+  'provider: install shortcuts open jobs and alerts',
+  (jobsManifest?.shortcuts ?? []).map((sc) => sc.url).join(',') === '/,/notifications',
+);
+const jobsLogin = await jobsApp.fetch('/login');
+check(
+  "provider: the phone's status bar takes the app bar's dark colour",
+  jobsLogin.text.includes('<meta name="theme-color" content="#14201e"/>'),
+  jobsLogin.text.match(/<meta name="theme-color"[^>]*>/)?.[0],
+);
 const platformLogin = await new Browser('http://localhost:3003').fetch('/login');
 check(
   'platform: login never offers a demo account',
   platformLogin.status === 200 && !platformLogin.text.includes('Use the demo account'),
+);
+const platformMissing = await notFoundShown(new Browser('http://localhost:3003'));
+check(
+  "platform: unknown page shows the app's not-found screen",
+  platformMissing.ok,
+  String(platformMissing.status),
 );
 const cron = await fetch(`${API}/internal/jobs/run`);
 check(
@@ -210,6 +264,12 @@ if (DEMO?.enabled) {
 // ---------------------------------------------------------------- admin session
 const admin = new Browser(ADMIN);
 const { r2: adminLogin } = await signIn(admin, '+919811111111');
+const adminMissing = await notFoundShown(admin);
+check(
+  'admin (signed in): unknown page shows the not-found screen',
+  adminMissing.ok,
+  String(adminMissing.status),
+);
 check(
   'admin: OTP login succeeds',
   adminLogin.status === 200 && adminLogin.json?.success === true,
@@ -279,6 +339,12 @@ check(
 // ---------------------------------------------------------------- resident journey
 const resident = new Browser(RESIDENT);
 await signIn(resident, RES_MOBILE);
+const residentMissing = await notFoundShown(resident);
+check(
+  'resident (signed in): unknown page shows the not-found screen',
+  residentMissing.ok,
+  String(residentMissing.status),
+);
 const meR0 = await api(resident, '/auth/me');
 check('resident: new user has no societies yet', meR0.json?.data?.memberships?.length === 0);
 

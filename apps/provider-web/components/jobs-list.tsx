@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { formatRupees } from '@amigo/shared';
-import { Button, Notice, Spinner } from '@amigo/ui';
+import { Button, Icon, Notice, Spinner } from '@amigo/ui';
+import { Illustration } from '@amigo/web-core/graphics';
 import { ApiError, api } from '@amigo/web-core/client';
 import { useActiveMembership } from '@amigo/web-core/complaints';
 import { BookingStatusBadge, bookingMeta, type BookingListItem } from '@amigo/web-core/services';
@@ -103,28 +104,45 @@ export function JobsList() {
         </Notice>
       )}
       {!error && !loading && items.length === 0 && (
-        <p className="muted">
-          {tab === 'active'
-            ? 'No current jobs. New jobs from the society will show up here.'
-            : 'Nothing here yet.'}
-        </p>
+        <div className="empty">
+          {tab === 'active' ? (
+            <Illustration name="jobs" />
+          ) : (
+            <span className="empty-icon" aria-hidden="true">
+              <Icon name="inbox" />
+            </span>
+          )}
+          <p>
+            {tab === 'active'
+              ? 'No jobs right now. New jobs from the society will show up here.'
+              : tab === 'completed'
+                ? 'No finished jobs are waiting for the resident.'
+                : 'Closed and cancelled jobs will show up here.'}
+          </p>
+        </div>
       )}
       <ul className="list">
         {sorted.map((b) => (
           <li key={b.id}>
-            <Link className="list-item" href={`/jobs/${b.id}`}>
-              <span className="title">
-                {b.category}
-                {b.resident?.flat ? ` · ${b.resident.flat}` : ''}
-              </span>
-              <span className="meta">
-                <BookingStatusBadge status={b.status} staff />
-                {b.approved_total_paise !== null && (
-                  <span className="muted">{formatRupees(b.approved_total_paise)}</span>
-                )}
+            <Link
+              className={`list-item${b.status === 'ASSIGNED' ? ' needs-answer' : ''}`}
+              href={`/jobs/${b.id}`}
+            >
+              <span className="row-head">
+                <span className="title">
+                  {b.category}
+                  {b.resident?.flat ? `, ${b.resident.flat}` : ''}
+                </span>
+                <BookingStatusBadge status={b.status} provider />
               </span>
               <span className="muted">{b.summary}</span>
-              <span className="muted">{bookingMeta(b)}</span>
+              <span className="row-sub">
+                {b.approved_total_paise !== null && (
+                  <span className="price">{formatRupees(b.approved_total_paise)}</span>
+                )}
+                <span className="grow" />
+                <span className="row-ref">{bookingMeta(b)}</span>
+              </span>
             </Link>
           </li>
         ))}

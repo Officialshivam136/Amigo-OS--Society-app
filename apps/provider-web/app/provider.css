@@ -1,0 +1,281 @@
+/*
+ * Amigo Jobs look. Loaded only by provider-web, after @amigo/ui/styles.css. It shares the resident
+ * app's palette and shapes, with a dark work-bench app bar so providers can tell the two apps apart.
+ */
+:root {
+  --brand: #0f766e;
+  --brand-dark: #0b4f4a;
+  --brand-tint: #d5efe9;
+  --ink: #14201e;
+  --muted: #5b6b68;
+  --line: #dbe4e1;
+  --bg: #eef3f1;
+  --card: #ffffff;
+  --brass: #e3a21a;
+  --brass-tint: #fbeccb;
+  --bench: #14201e;
+  --radius: 14px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+.page {
+  padding: 20px 16px;
+}
+.stack > * + * {
+  margin-top: 16px;
+}
+
+/* App bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bench);
+  border-bottom: 0;
+  color: #fff;
+}
+.topbar-inner {
+  min-height: 56px;
+  padding: 8px 16px;
+}
+.topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.topbar .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--brass);
+  color: var(--bench);
+}
+.avatar-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+.avatar-link:focus-visible,
+.topbar .brand:focus-visible,
+.list-item:focus-visible,
+.bottom-nav a:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 2px;
+}
+
+/* Surfaces */
+.card {
+  border-color: var(--line);
+  border-radius: 16px;
+}
+.btn {
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.btn.small {
+  min-height: 38px;
+  border-radius: 10px;
+}
+.btn.secondary {
+  border-color: var(--line);
+}
+.input {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.badge {
+  font-weight: 650;
+  font-size: 0.75rem;
+  padding: 3px 9px;
+}
+.notice {
+  border-radius: 12px;
+}
+
+/* Filter chips */
+.chip {
+  min-height: 38px;
+  border-color: var(--line);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* Job cards */
+.list > li + li {
+  margin-top: 10px;
+}
+.list-item {
+  border-radius: 16px;
+  padding: 14px 16px;
+  border-color: var(--line);
+}
+.list-item:hover {
+  background: #fbfdfc;
+  border-color: #c4d3cf;
+}
+.list-item.needs-answer {
+  border-left: 4px solid var(--brass);
+}
+.list-item .row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.list-item .row-head .badge {
+  flex: none;
+}
+.list-item .title {
+  font-weight: 650;
+  line-height: 1.3;
+}
+.list-item .row-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.list-item .row-ref {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.list-item .price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 20px;
+  border: 1.5px dashed #c4d3cf;
+  border-radius: 16px;
+  text-align: center;
+}
+.empty p {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--muted);
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+}
+
+/* Profile */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.profile-head h1 {
+  margin: 0;
+}
+.profile-head p {
+  margin: 2px 0 0;
+}
+.profile-initials {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--bench);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.3rem;
+}
+.profile-logout .btn {
+  width: 100%;
+  min-height: 48px;
+  color: #991b1b;
+}
+
+/* Bottom bar */
+.bottom-nav {
+  background: rgb(255 255 255 / 0.96);
+  backdrop-filter: blur(8px);
+}
+.bottom-nav a {
+  min-height: 64px;
+  gap: 3px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.bottom-nav .nav-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 30px;
+  border-radius: 15px;
+  transition: background-color 0.15s ease;
+}
+.bottom-nav a[aria-current='page'] {
+  color: var(--brand-dark);
+  font-weight: 750;
+}
+.bottom-nav a[aria-current='page'] .nav-icon {
+  background: var(--brand-tint);
+}
+.bottom-nav .dot {
+  top: 4px;
+  left: calc(50% + 4px);
+  background: var(--brass);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px #fff;
+}
+.has-bottom-nav {
+  padding-bottom: 96px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav .nav-icon {
+    transition: none;
+  }
+}
+
+/* Splash: the wrench swings in once. */
+.splash-wrench {
+  transform-origin: 20% 80%;
+  animation: splash-wrench 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s both;
+}
+@keyframes splash-wrench {
+  from {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.6);
+  }
+}

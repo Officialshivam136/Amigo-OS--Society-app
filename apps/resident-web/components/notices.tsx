@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { Badge, Notice, Spinner } from '@amigo/ui';
+import { Illustration } from '@amigo/web-core/graphics';
 import { api, useApi } from '@amigo/web-core/client';
 import { useActiveMembership } from '@amigo/web-core/complaints';
+import { BackLink } from '@amigo/web-core/screens';
 
 export interface SocietyNotice {
   id: string;
@@ -84,6 +86,7 @@ export function NoticeBoard() {
       {list.error && <Notice tone="error">{list.error.message}</Notice>}
       {list.data && list.data.items.length === 0 && (
         <div className="empty">
+          <Illustration name="notices" />
           <p>No notices right now. When the office posts one, you get an alert.</p>
         </div>
       )}
@@ -106,9 +109,7 @@ export function NoticeDetail({ id }: { id: string }) {
   );
   return (
     <div className="page stack">
-      <Link href="/notices" className="muted">
-        ← All notices
-      </Link>
+      <BackLink href="/notices">All notices</BackLink>
       {n.loading && <Spinner />}
       {n.error && (
         <Notice tone="info">

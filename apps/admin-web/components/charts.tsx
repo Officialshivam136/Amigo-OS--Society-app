@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 /** Two series, colour-checked for colour-blind readers (validated as a pair on white). */
 export const SERIES = { raised: '#d97706', resolved: '#0d9488' } as const;
@@ -66,6 +66,12 @@ export function TrendChart({
   // Show at most ~8 axis labels so they never collide.
   const every = Math.ceil(points.length / 8);
   const hp = hover === null ? null : points[hover];
+  // On a narrow screen the plot scrolls sideways: start at the newest days, where people look first.
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [points]);
 
   return (
     <figure className="chart">
@@ -77,7 +83,7 @@ export function TrendChart({
           <i style={{ background: SERIES.resolved }} /> {labels.resolved}
         </span>
       </div>
-      <div className="chart-scroll">
+      <div className="chart-scroll" ref={scroller}>
         <div className="chart-plot">
           <svg
             viewBox={`0 0 ${W} ${H}`}

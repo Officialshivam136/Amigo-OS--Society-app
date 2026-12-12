@@ -10,6 +10,7 @@ import {
   type ParkingCategory,
 } from '@amigo/shared';
 import { Button, Card, Field, Notice, Select, Spinner, TextInput } from '@amigo/ui';
+import { SuccessMark } from '@amigo/web-core/graphics';
 import { ApiError, api } from '@amigo/web-core/client';
 import { UploadPicker, useActiveMembership, useUploads } from '@amigo/web-core/complaints';
 
@@ -97,6 +98,7 @@ export function ParkingReportForm() {
   if (done) {
     return (
       <div className="page stack">
+        <SuccessMark />
         <Notice tone="ok">
           <strong>Your parking report was sent.</strong>
           <div>Reference: {done.report_number}</div>

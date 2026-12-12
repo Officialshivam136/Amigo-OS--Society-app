@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { PARKING_STATUS_LABEL } from '@amigo/shared';
 import { Button, Card, Field, Notice, Select, Spinner } from '@amigo/ui';
@@ -15,6 +14,7 @@ import {
 } from '@amigo/web-core/complaints';
 import { ParkingStatusBadge, type ParkingReportDetail } from '@amigo/web-core/parking';
 import { useAdmin } from './admin-shell';
+import { BackLink } from '@amigo/web-core/screens';
 
 interface Assignee {
   membership_id: string;
@@ -62,7 +62,7 @@ export function ParkingReportDetailView({ id }: { id: string }) {
         <Notice tone="error">
           {detail.error.status === 404 ? 'Parking report not found.' : detail.error.message}
         </Notice>
-        <Link href="/parking">← Parking</Link>
+        <BackLink href="/parking">Parking</BackLink>
       </div>
     );
   }
@@ -75,9 +75,7 @@ export function ParkingReportDetailView({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <Link href="/parking" className="muted">
-        ← {isAdmin ? 'All parking reports' : 'My parking tasks'}
-      </Link>
+      <BackLink href="/parking">{isAdmin ? 'All parking reports' : 'My parking tasks'}</BackLink>
       <div>
         <h1>{r.category_label}</h1>
         <div className="meta">
