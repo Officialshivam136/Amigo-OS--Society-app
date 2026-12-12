@@ -297,8 +297,8 @@ export function LoginForm({ title, subtitle, icon, demo, aside, installHref }: L
                 {busy ? <Spinner /> : 'Send code'}
               </Button>
               <p className="muted login-fine">
-                We send a 6-digit code to this number by SMS. By continuing you agree to the Terms
-                and Privacy Policy.
+                We send a 6-digit code to this number by SMS. By continuing you agree to the{' '}
+                <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
               </p>
             </form>
           ) : (

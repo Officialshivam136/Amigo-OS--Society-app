@@ -405,6 +405,15 @@ Checked at Android phone size (412 x 915) in Chrome on production builds. Design
   `upgrade-insecure-requests` and the `Secure` cookies do not get in the way. A phone on the same Wi-Fi reaching the
   PC by IP address would need https.
 
+## Privacy policy and terms pages (December 2026)
+
+The legal text lives in `docs/legal/*.md` so a lawyer can read and edit it. `pnpm legal:build` copies it into
+`packages/web-core/src/legal-content.ts` (generated; CI runs `pnpm legal:check` so the two cannot drift).
+`@amigo/web-core/legal` renders it with a small Markdown reader (`@amigo/shared` `markdown-lite`, tested) at
+`/privacy` and `/terms` in the resident, office and provider apps. The pages are public (outside the signed-in
+group) and the sign-in line links to them. While the text still has `[FILL IN]` gaps, the page shows a draft banner and
+highlights each gap; both disappear on their own once the gaps are filled.
+
 ## Known limitations (deliberate, to revisit)
 
 - The web refresh is de-duplicated **per web-server process**. With several web instances, two near-simultaneous refreshes of

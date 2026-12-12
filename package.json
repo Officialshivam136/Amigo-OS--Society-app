@@ -21,7 +21,9 @@
     "db:seed": "pnpm --filter @amigo/db seed",
     "predev": "pnpm --filter @amigo/shared build && pnpm --filter @amigo/db build",
     "db:check": "pnpm --filter @amigo/db migrate:check",
-    "e2e:stack": "node scripts/e2e-stack.mjs"
+    "e2e:stack": "node scripts/e2e-stack.mjs",
+    "legal:build": "node scripts/build-legal.mjs",
+    "legal:check": "node scripts/build-legal.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -36,6 +36,8 @@ jobs:
       - name: Build shared packages
         run: pnpm --filter @amigo/shared build && pnpm --filter @amigo/db build
       - run: pnpm format:check
+      - name: Legal text in the apps matches docs/legal
+        run: pnpm legal:check
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Unit, API and tenant-isolation tests
