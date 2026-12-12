@@ -16,7 +16,8 @@
     "./install": "./src/install.tsx",
     "./screens": "./src/screens.tsx",
     "./graphics": "./src/graphics.tsx",
-    "./splash": "./src/splash.tsx"
+    "./splash": "./src/splash.tsx",
+    "./legal": "./src/legal.tsx"
   },
   "peerDependencies": {
     "next": "^16",

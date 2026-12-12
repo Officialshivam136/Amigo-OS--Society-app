@@ -168,6 +168,18 @@ for (const { app, base, name } of APPS) {
     `${app}: offline page names the app`,
     offline.includes(`${name} needs an internet connection`),
   );
+  // The privacy policy and terms are public (the sign-in line links to them) and carry the app's own text.
+  for (const [path, title] of [
+    ['/privacy', 'Privacy Policy'],
+    ['/terms', 'Terms of Use'],
+  ]) {
+    const page = await new Browser(base).fetch(path);
+    check(
+      `${app}: ${path} is public and shows the ${title}`,
+      page.status === 200 && page.text.includes(title) && page.text.includes('Amigo OS'),
+      String(page.status),
+    );
+  }
   // Android shows a richer install sheet when the manifest has phone-shaped screenshots.
   const shots = m.json?.screenshots ?? [];
   const shotOk = await Promise.all(

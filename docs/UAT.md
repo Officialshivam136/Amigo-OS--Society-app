@@ -100,7 +100,7 @@ Status on 10 December 2026, before deployment. Update it after UAT.
 
 | Gate item | Status |
 |---|---|
-| All P0 modules functional | Built and covered by tests (API suite, tenant-isolation tests, 221-check `e2e-stack`) |
+| All P0 modules functional | Built and covered by tests (API suite, tenant-isolation tests, 227-check `e2e-stack`) |
 | Android application builds | **Deferred by decision:** the pilot ships as an installable web app (PWA) |
 | Admin dashboard operational | Yes, locally |
 | Provider portal operational | Yes, locally |

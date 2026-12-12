@@ -1669,3 +1669,63 @@ body:has(.bottom-nav) .list > li:nth-child(n + 5) {
     transform: none;
   }
 }
+
+/* Legal pages: privacy policy and terms */
+.page.legal {
+  max-width: 720px;
+  padding-bottom: 48px;
+  line-height: 1.6;
+}
+.legal h1 {
+  margin: 8px 0 12px;
+}
+.legal h2 {
+  margin: 28px 0 8px;
+  font-size: 1.2rem;
+}
+.legal p,
+.legal ul {
+  margin: 0 0 12px;
+}
+.legal ul {
+  padding-left: 22px;
+}
+.legal li + li {
+  margin-top: 6px;
+}
+.legal a {
+  font-weight: 600;
+}
+.legal-draft {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: #6b4a00;
+  font-weight: 600;
+}
+.legal-gap {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #fde68a;
+  color: #5b3d00;
+}
+.legal-table {
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+.legal-table table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.legal-table th,
+.legal-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table th {
+  background: var(--brand-tint);
+}
