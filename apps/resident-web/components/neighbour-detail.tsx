@@ -16,8 +16,10 @@ import {
 } from '@amigo/web-core/complaints';
 import { NeighbourStatusBadge, type NeighbourCaseDetail } from '@amigo/web-core/neighbour';
 import { BackLink } from '@amigo/web-core/screens';
+import { useT } from '@amigo/web-core/i18n';
 
 export function NeighbourDetailView({ id }: { id: string }) {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const detail = useApi(
     () =>
@@ -63,7 +65,7 @@ export function NeighbourDetailView({ id }: { id: string }) {
           {detail.error.status === 404 ? 'We could not find that case.' : detail.error.message}
         </Notice>
         <Link className="btn secondary block" href="/neighbour">
-          Back to my private cases
+          {t('Back to my private cases')}
         </Link>
       </div>
     );
@@ -76,28 +78,28 @@ export function NeighbourDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <BackLink href="/neighbour">My private cases</BackLink>
+      <BackLink href="/neighbour">{t('My private cases')}</BackLink>
       <div>
         <h1>{c.category_label}</h1>
         <div className="meta">
           <NeighbourStatusBadge status={c.status} />
           <span className="muted">{c.case_number}</span>
-          {c.confidentiality === 'ANONYMOUS' && <span className="muted">· anonymous</span>}
+          {c.confidentiality === 'ANONYMOUS' && <span className="muted">{t('· anonymous')}</span>}
         </div>
       </div>
 
       {c.status === 'AWAITING_INFO' && (
         <Notice tone="warn">
-          The case handler needs more information from you. Please reply in Messages below.
+          {t('The case handler needs more information from you. Please reply in Messages below.')}
         </Notice>
       )}
 
       {c.status === 'RESOLVED' && (
         <Card className="stack">
-          <h2>Has it been sorted out?</h2>
+          <h2>{t('Has it been sorted out?')}</h2>
           {c.resolution && (
             <p>
-              <strong>Outcome recorded:</strong> {c.resolution}
+              <strong>{t('Outcome recorded:')}</strong> {c.resolution}
             </p>
           )}
           {error && <Notice tone="error">{error}</Notice>}
@@ -110,13 +112,13 @@ export function NeighbourDetailView({ id }: { id: string }) {
               )}
               {canSendBack && (
                 <Button variant="secondary" disabled={busy} onClick={() => setReopening(true)}>
-                  No, it is still happening
+                  {t('No, it is still happening')}
                 </Button>
               )}
             </div>
           ) : (
             <div className="stack">
-              <Field label="What is still wrong?">
+              <Field label={t('What is still wrong?')}>
                 <textarea
                   className="input"
                   rows={3}
@@ -133,7 +135,7 @@ export function NeighbourDetailView({ id }: { id: string }) {
                   {busy ? <Spinner /> : 'Send back'}
                 </Button>
                 <Button variant="secondary" onClick={() => setReopening(false)}>
-                  Cancel
+                  {t('Cancel')}
                 </Button>
               </div>
             </div>
@@ -141,30 +143,32 @@ export function NeighbourDetailView({ id }: { id: string }) {
         </Card>
       )}
       {c.status === 'REJECTED' && c.history.at(-1)?.reason && (
-        <Notice tone="warn">This was not taken forward: {c.history.at(-1)?.reason}</Notice>
+        <Notice tone="warn">
+          {t('This was not taken forward: {reason}', { reason: c.history.at(-1)?.reason ?? '' })}
+        </Notice>
       )}
 
       <Card className="stack">
-        <h2>Details</h2>
+        <h2>{t('Details')}</h2>
         <p>{c.description}</p>
         <dl className="kv">
           {c.subject_flat && (
             <>
-              <dt>Flat</dt>
+              <dt>{t('Flat')}</dt>
               <dd>{c.subject_flat}</dd>
             </>
           )}
           {c.location_note && (
             <>
-              <dt>Where</dt>
+              <dt>{t('Where')}</dt>
               <dd>{c.location_note}</dd>
             </>
           )}
-          <dt>Raised</dt>
+          <dt>{t('Raised')}</dt>
           <dd>{formatDateTime(c.created_at)}</dd>
           {c.assignee && (
             <>
-              <dt>Handled by</dt>
+              <dt>{t('Handled by')}</dt>
               <dd>{c.assignee.name}</dd>
             </>
           )}
@@ -176,7 +180,7 @@ export function NeighbourDetailView({ id }: { id: string }) {
         />
         {a.can_add_attachments && (
           <details>
-            <summary>Add more photos</summary>
+            <summary>{t('Add more photos')}</summary>
             <div style={{ marginTop: 8 }}>
               <AddEvidence
                 societyId={societyId}
@@ -190,12 +194,12 @@ export function NeighbourDetailView({ id }: { id: string }) {
       </Card>
 
       <Card className="stack">
-        <h2>Progress</h2>
+        <h2>{t('Progress')}</h2>
         <Timeline history={c.history} labels={NEIGHBOUR_STATUS_LABEL} />
       </Card>
 
       <Card className="stack">
-        <h2>Private messages</h2>
+        <h2>{t('Private messages')}</h2>
         <Comments comments={c.comments} />
         {a.can_comment ? (
           <CommentForm
@@ -207,8 +211,8 @@ export function NeighbourDetailView({ id }: { id: string }) {
           />
         ) : (
           <p className="muted">
-            This case is closed. To raise something new,{' '}
-            <Link href="/neighbour/new">start a new one</Link>.
+            {t('This case is closed. To raise something new,')}{' '}
+            <Link href="/neighbour/new">{t('start a new one')}</Link>.
           </p>
         )}
       </Card>

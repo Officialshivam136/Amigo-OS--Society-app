@@ -27,8 +27,10 @@ import {
 } from '@amigo/web-core/services';
 import { SuccessMark } from '@amigo/web-core/graphics';
 import { BackLink } from '@amigo/web-core/screens';
+import { useT } from '@amigo/web-core/i18n';
 
 export function JobDetailView({ id }: { id: string }) {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['PROVIDER']);
   const detail = useApi(
     () =>
@@ -65,7 +67,7 @@ export function JobDetailView({ id }: { id: string }) {
             : detail.error.message}
         </Notice>
         <Link className="btn secondary block" href="/">
-          Back to jobs
+          {t('Back to jobs')}
         </Link>
       </div>
     );
@@ -79,7 +81,7 @@ export function JobDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <BackLink href="/">Your jobs</BackLink>
+      <BackLink href="/">{t('Your jobs')}</BackLink>
       {sent && (
         <div className="success-note" role="status">
           <SuccessMark />
@@ -94,7 +96,9 @@ export function JobDetailView({ id }: { id: string }) {
           <BookingStatusBadge status={b.status} provider />
           <span className="muted">{b.booking_number}</span>
           {b.approved_total_paise !== null && (
-            <span className="muted">Agreed {formatRupees(b.approved_total_paise)}</span>
+            <span className="muted">
+              {t('Agreed {amount}', { amount: formatRupees(b.approved_total_paise) })}
+            </span>
           )}
         </div>
       </div>
@@ -102,7 +106,7 @@ export function JobDetailView({ id }: { id: string }) {
 
       {a.can_accept && (
         <Card className="stack">
-          <h2>New job: can you take it?</h2>
+          <h2>{t('New job: can you take it?')}</h2>
           <div className="row">
             <Button
               disabled={runner.busy}
@@ -112,7 +116,7 @@ export function JobDetailView({ id }: { id: string }) {
             </Button>
             {a.can_reject && (
               <ReasonAction
-                label="Decline"
+                label={t('Decline')}
                 prompt="Why can you not take it? The office will offer it to someone else."
                 confirmLabel="Decline job"
                 danger
@@ -127,28 +131,34 @@ export function JobDetailView({ id }: { id: string }) {
 
       {b.status === 'AWAITING_APPROVAL' && (
         <Notice tone="info">
-          Waiting for the resident to approve your quotation. You can send a new one to replace it.
+          {t(
+            'Waiting for the resident to approve your quotation. You can send a new one to replace it.',
+          )}
         </Notice>
       )}
       {b.status === 'CONFIRMED' && (
         <Notice tone="ok">
-          The resident approved the price. You can start the work
+          {t('The resident approved the price. You can start the work')}
           {b.contact.resident_mobile ? ' and call them to fix a time.' : '.'}
         </Notice>
       )}
       {b.status === 'COMPLETED' && (
-        <Notice tone="info">You marked this done. Waiting for the resident to confirm it.</Notice>
+        <Notice tone="info">
+          {t('You marked this done. Waiting for the resident to confirm it.')}
+        </Notice>
       )}
       {b.status === 'DISPUTED' && (
         <Notice tone="warn">
-          The resident reported a problem. The society office will decide what happens next
+          {t('The resident reported a problem. The society office will decide what happens next')}
           {b.history.at(-1)?.reason ? `: “${b.history.at(-1)?.reason}”` : '.'}
         </Notice>
       )}
       {b.status === 'IN_PROGRESS' && b.history.at(-1)?.from_status === 'DISPUTED' && (
         <Notice tone="warn">
-          The office asked you to put this right: “{b.history.at(-1)?.reason}”. Mark it done again
-          when finished.
+          {t(
+            'The office asked you to put this right: “{reason}”. Mark it done again when finished.',
+            { reason: b.history.at(-1)?.reason ?? '' },
+          )}
         </Notice>
       )}
 
@@ -164,7 +174,7 @@ export function JobDetailView({ id }: { id: string }) {
 
       {a.can_start && (
         <Card className="stack">
-          <h2>Ready to begin?</h2>
+          <h2>{t('Ready to begin?')}</h2>
           <div>
             <Button
               disabled={runner.busy}
@@ -190,29 +200,29 @@ export function JobDetailView({ id }: { id: string }) {
       )}
 
       <Card className="stack">
-        <h2>The job</h2>
+        <h2>{t('The job')}</h2>
         <p>{b.description}</p>
         <dl className="kv">
-          <dt>Resident</dt>
+          <dt>{t('Resident')}</dt>
           <dd>
             {b.resident?.name} · {b.resident?.flat}
           </dd>
           {b.contact.resident_mobile ? (
             <>
-              <dt>Phone</dt>
+              <dt>{t('Phone')}</dt>
               <dd>
                 <a href={`tel:${b.contact.resident_mobile}`}>{b.contact.resident_mobile}</a>
               </dd>
             </>
           ) : (
             <>
-              <dt>Phone</dt>
-              <dd className="muted">Shown once the resident approves your quotation</dd>
+              <dt>{t('Phone')}</dt>
+              <dd className="muted">{t('Shown once the resident approves your quotation')}</dd>
             </>
           )}
           {b.preferred_date && (
             <>
-              <dt>Preferred</dt>
+              <dt>{t('Preferred')}</dt>
               <dd>
                 {b.preferred_date}
                 {b.preferred_window ? `, ${b.preferred_window.replace('-', ' to ')}` : ''}
@@ -221,21 +231,21 @@ export function JobDetailView({ id }: { id: string }) {
           )}
           {b.access_instructions && (
             <>
-              <dt>Access</dt>
+              <dt>{t('Access')}</dt>
               <dd>{b.access_instructions}</dd>
             </>
           )}
           {b.completion_notes && (
             <>
-              <dt>Your notes</dt>
+              <dt>{t('Your notes')}</dt>
               <dd>{b.completion_notes}</dd>
             </>
           )}
-          <dt>Requested</dt>
+          <dt>{t('Requested')}</dt>
           <dd>{formatDateTime(b.created_at)}</dd>
           {b.feedback && (
             <>
-              <dt>Rating</dt>
+              <dt>{t('Rating')}</dt>
               <dd>
                 <Stars value={b.feedback.rating} />
                 {b.feedback.comment ? ` · “${b.feedback.comment}”` : ''}
@@ -250,7 +260,7 @@ export function JobDetailView({ id }: { id: string }) {
         />
         {a.can_add_attachments && (
           <details>
-            <summary>Add photos</summary>
+            <summary>{t('Add photos')}</summary>
             <div style={{ marginTop: 8 }}>
               <AddEvidence
                 societyId={societyId}
@@ -265,18 +275,18 @@ export function JobDetailView({ id }: { id: string }) {
 
       {b.quotations.length > 0 && (
         <Card className="stack">
-          <h2>Your quotations</h2>
+          <h2>{t('Your quotations')}</h2>
           <QuotationList quotations={b.quotations} />
         </Card>
       )}
 
       <Card className="stack">
-        <h2>Messages</h2>
+        <h2>{t('Messages')}</h2>
         <BookingMessages societyId={societyId} booking={b} onSent={() => void detail.reload()} />
       </Card>
 
       <Card className="stack">
-        <h2>Progress</h2>
+        <h2>{t('Progress')}</h2>
         <Timeline history={b.history} labels={BOOKING_STAFF_STATUS_LABEL} />
       </Card>
     </div>
@@ -302,6 +312,7 @@ function QuotationForm({
   revising: boolean;
   onDone: () => void;
 }) {
+  const t = useT();
   const [labour, setLabour] = useState('');
   const [material, setMaterial] = useState('');
   const [tax, setTax] = useState('');
@@ -311,9 +322,9 @@ function QuotationForm({
 
   const l = parseRupees(labour || '0');
   const m = parseRupees(material || '0');
-  const t = parseRupees(tax || '0');
-  const valid = l !== null && m !== null && t !== null && l + m + t > 0;
-  const total = valid ? l + m + t : null;
+  const tx = parseRupees(tax || '0');
+  const valid = l !== null && m !== null && tx !== null && l + m + tx > 0;
+  const total = valid ? l + m + tx : null;
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -339,33 +350,36 @@ function QuotationForm({
         <h2>{revising ? 'Revise the price' : 'Send a quotation'}</h2>
         {revising ? (
           <p className="muted">
-            The resident must approve the new price before work continues. The earlier approved
-            price stays on record.
+            {t(
+              'The resident must approve the new price before work continues. The earlier approved price stays on record.',
+            )}
           </p>
         ) : (
-          <p className="muted">The resident approves the price before you start.</p>
+          <p className="muted">{t('The resident approves the price before you start.')}</p>
         )}
-        <Field label="Labour (₹)">
+        <Field label={t('Labour (₹)')}>
           <TextInput
             inputMode="decimal"
             value={labour}
             onChange={(e) => setLabour(e.target.value)}
           />
         </Field>
-        <Field label="Material (₹)">
+        <Field label={t('Material (₹)')}>
           <TextInput
             inputMode="decimal"
             value={material}
             onChange={(e) => setMaterial(e.target.value)}
           />
         </Field>
-        <Field label="Tax (₹)">
+        <Field label={t('Tax (₹)')}>
           <TextInput inputMode="decimal" value={tax} onChange={(e) => setTax(e.target.value)} />
         </Field>
         <p>
-          <strong>Total: {total === null ? '—' : formatRupees(total)}</strong>
+          <strong>
+            {t('Total: {amount}', { amount: total === null ? '—' : formatRupees(total) })}
+          </strong>
         </p>
-        <Field label="What is included?" hint="(optional)">
+        <Field label={t('What is included?')} hint={t('(optional)')}>
           <textarea
             className="input"
             rows={3}
@@ -374,19 +388,20 @@ function QuotationForm({
             onChange={(e) => setNotes(e.target.value)}
           />
         </Field>
-        <Field label="Price is valid for">
+        <Field label={t('Price is valid for')}>
           <Select value={days} onChange={(e) => setDays(Number(e.target.value))}>
             {VALIDITY.map((v) => (
               <option key={v.days} value={v.days}>
-                {v.label}
+                {t(v.label)}
               </option>
             ))}
           </Select>
         </Field>
         {!valid && (labour || material || tax) && (
           <Notice tone="warn">
-            Enter amounts in rupees, with at most two decimals (for example 1250 or 1250.50). The
-            total must be more than zero.
+            {t(
+              'Enter amounts in rupees, with at most two decimals (for example 1250 or 1250.50). The total must be more than zero.',
+            )}
           </Notice>
         )}
         {runner.error && <Notice tone="error">{runner.error}</Notice>}
@@ -409,14 +424,15 @@ function CompleteForm({
   priceLine: string | null;
   onDone: () => void;
 }) {
+  const t = useT();
   const uploads = useUploads(societyId);
   const [notes, setNotes] = useState('');
   const runner = useRunner(onDone);
   return (
     <Card className="stack">
-      <h2>Finished the work?</h2>
+      <h2>{t('Finished the work?')}</h2>
       {priceLine && <p className="muted">{priceLine}</p>}
-      <Field label="What was done?">
+      <Field label={t('What was done?')}>
         <textarea
           className="input"
           rows={3}
@@ -426,7 +442,7 @@ function CompleteForm({
         />
       </Field>
       <div>
-        <strong>Photos of the finished work</strong>
+        <strong>{t('Photos of the finished work')}</strong>
         <UploadPicker uploads={uploads} />
       </div>
       {runner.error && <Notice tone="error">{runner.error}</Notice>}

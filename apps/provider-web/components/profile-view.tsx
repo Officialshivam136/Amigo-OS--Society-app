@@ -3,11 +3,14 @@
 import { useState } from 'react';
 import { Badge, Button, Card, Field, Notice, Spinner, TextInput } from '@amigo/ui';
 import { ApiError, LogoutButton, api, useApi } from '@amigo/web-core/client';
+import { LanguageCard, YourDataCard } from '@amigo/web-core/account';
 import { useActiveMembership } from '@amigo/web-core/complaints';
 import { Stars, type ProviderSelf } from '@amigo/web-core/services';
 import { InstallPanel } from '@amigo/web-core/install';
+import { useT } from '@amigo/web-core/i18n';
 
 export function ProfileView() {
+  const t = useT();
   const { me, societyId, current } = useActiveMembership(['PROVIDER']);
   const profile = useApi(
     () => (societyId ? api.get<ProviderSelf>('/provider/me', societyId) : Promise.resolve(null)),
@@ -26,11 +29,14 @@ export function ProfileView() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Profile</h1>
+        <h1>{t('Profile')}</h1>
         <Notice tone="info">
-          Your account is not linked to a society yet. Ask the society office to add you as a
-          provider using this mobile number.
+          {t(
+            'Your account is not linked to a society yet. Ask the society office to add you as a provider using this mobile number.',
+          )}
         </Notice>
+        <LanguageCard />
+        <YourDataCard />
         <div className="profile-logout">
           <LogoutButton />
         </div>
@@ -81,7 +87,9 @@ export function ProfileView() {
 
       {p.verification_status === 'PENDING' && (
         <Notice tone="warn">
-          The society office has not verified you yet. You will start receiving jobs once they do.
+          {t(
+            'The society office has not verified you yet. You will start receiving jobs once they do.',
+          )}
         </Notice>
       )}
       {p.verification_status === 'REJECTED' && (
@@ -92,18 +100,18 @@ export function ProfileView() {
       )}
       {p.verification_status === 'VERIFIED' && p.active_status === 'INACTIVE' && (
         <Notice tone="warn">
-          Your account is inactive. The society office can turn it back on.
+          {t('Your account is inactive. The society office can turn it back on.')}
         </Notice>
       )}
 
       <Card className="stack">
-        <h2>Taking new jobs?</h2>
+        <h2>{t('Taking new jobs?')}</h2>
         <div className="row between">
           <span>
             {p.is_available ? (
-              <Badge tone="ok">Yes, taking jobs</Badge>
+              <Badge tone="ok">{t('Yes, taking jobs')}</Badge>
             ) : (
-              <Badge tone="warn">Not right now</Badge>
+              <Badge tone="warn">{t('Not right now')}</Badge>
             )}
           </span>
           <Button
@@ -115,7 +123,7 @@ export function ProfileView() {
             {busy ? <Spinner /> : p.is_available ? 'Pause new jobs' : 'Take jobs again'}
           </Button>
         </div>
-        <Field label="Note for the office" hint="(optional, e.g. away until Monday)">
+        <Field label={t('Note for the office')} hint={t('(optional, e.g. away until Monday)')}>
           <TextInput
             value={note ?? p.availability_note ?? ''}
             maxLength={200}
@@ -124,25 +132,26 @@ export function ProfileView() {
         </Field>
         {error && <Notice tone="error">{error}</Notice>}
         <p className="muted">
-          While paused, the office and residents cannot give you new jobs. Jobs you already hold are
-          not affected.
+          {t(
+            'While paused, the office and residents cannot give you new jobs. Jobs you already hold are not affected.',
+          )}
         </p>
       </Card>
 
       <Card className="stack">
-        <h2>Your record here</h2>
+        <h2>{t('Your record here')}</h2>
         <dl className="kv">
-          <dt>Contact</dt>
+          <dt>{t('Contact')}</dt>
           <dd>{p.contact_name}</dd>
-          <dt>Works in</dt>
-          <dd>{p.coverage_note ?? <span className="muted">Not set</span>}</dd>
-          <dt>Services</dt>
+          <dt>{t('Works in')}</dt>
+          <dd>{p.coverage_note ?? <span className="muted">{t('Not set')}</span>}</dd>
+          <dt>{t('Services')}</dt>
           <dd>{p.categories.map((c) => c.name).join(', ')}</dd>
-          <dt>Open jobs</dt>
+          <dt>{t('Open jobs')}</dt>
           <dd>{p.jobs_open}</dd>
-          <dt>Jobs done</dt>
+          <dt>{t('Jobs done')}</dt>
           <dd>{p.jobs_completed}</dd>
-          <dt>Rating</dt>
+          <dt>{t('Rating')}</dt>
           <dd>
             <Stars value={p.rating_average} />
             {p.rating_count > 0 ? ` (${p.rating_count})` : ''}
@@ -150,6 +159,8 @@ export function ProfileView() {
         </dl>
       </Card>
       <InstallPanel appName="Amigo Jobs" className="card stack" />
+      <LanguageCard />
+      <YourDataCard />
       <div className="profile-logout">
         <LogoutButton />
       </div>

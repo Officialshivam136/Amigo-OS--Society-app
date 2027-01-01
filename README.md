@@ -276,6 +276,7 @@ docs/             Architecture, deployment, security review, acceptance checklis
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Builds the shared packages, then starts the API and the four web apps |
+| `pnpm dev:android` | Connects a USB-debuggable Android phone to the three phone apps and API/file storage; run after reconnecting |
 | `pnpm test` | Unit tests, API tests and the tenant-isolation suite (needs PostgreSQL running) |
 | `pnpm typecheck` | TypeScript across every package |
 | `pnpm lint` | ESLint |

@@ -1,4 +1,4 @@
-import { IsString, Length, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsString, Length, Matches, MaxLength } from 'class-validator';
 
 /** Indian mobile numbers only for the pilot, in E.164 form (the apps add the +91). */
 export const INDIAN_MOBILE = /^\+91[6-9]\d{9}$/;
@@ -31,4 +31,9 @@ export class UpdateProfileDto {
   @Length(2, 80)
   @MaxLength(80)
   name!: string;
+}
+
+/** The person must type the word, so a stray tap or a replayed request cannot delete an account. */
+export class DeleteAccountDto {
+  @IsIn(['DELETE'], { message: 'Type DELETE to confirm' }) confirm!: string;
 }

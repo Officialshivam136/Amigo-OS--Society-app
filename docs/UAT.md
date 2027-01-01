@@ -1,5 +1,7 @@
 # Pilot acceptance test (UAT)
 
+Local Android evidence from 1 January 2027 is recorded in [the device-test report](android-device-test-2027-01-01.md). Demo sign-in, home-screen installation and standalone launch, real push delivery and notification navigation, screen rendering and offline fallback were checked on a physical Android phone. The checklist below remains a gate for the deployed apps and both phone platforms.
+
 Run this on the deployed apps (see `docs/DEPLOY.md`) with real phones, before the pilot society starts using Amigo.
 Use one Android phone (Chrome) and one iPhone (Safari) for the resident, a computer for the office, and any phone for
 the provider. Tick each line only when you saw the result yourself. Write down anything that differs, with a
@@ -93,6 +95,15 @@ Amigo staff member running the session.
 - [ ] A mistyped address in any app shows "We couldn't find that page" with a Go to home button.
 - [ ] Amigo Jobs looks like the resident app: dark top bar, icons in the bottom bar, a new job marked "New job,
       please reply".
+
+## Hindi and your data
+
+1. On the sign-in page tap हिन्दी. Everything on the page changes and stays Hindi after you reload and after you sign in.
+2. Open Profile. Under Language tap English and the app returns to English.
+3. Under Your data tap Download my data. A file named amigo-my-data.json is saved. It holds your own details only.
+4. Tap Delete my account. The button stays off until you type DELETE. On the demo account it is refused with a clear message.
+5. With a real test account: delete it, and check you are signed out, the same number can sign up fresh, and the old reports still show in the society as "Deleted user".
+6. As the only admin of a society, deleting is refused until another admin is added.
 
 ## Production launch gate (engineering.md section 26)
 

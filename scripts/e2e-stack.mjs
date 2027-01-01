@@ -1532,6 +1532,36 @@ for (const path of ['/', '/societies/new', `/societies/${pSid}`, '/staff']) {
   );
 }
 
+// ---------------------------------------------------------------- my data and language
+const anonExport = await api(new Browser(RESIDENT), '/auth/me/export');
+check('my data: export needs sign-in', anonExport.status === 401, `${anonExport.status}`);
+const myData = await api(resident, '/auth/me/export');
+check(
+  'my data: a resident downloads their own data through the app',
+  myData.status === 200 &&
+    Array.isArray(myData.json?.data?.memberships) &&
+    !!myData.json?.data?.account,
+  `${myData.status}`,
+);
+const badDelete = await api(resident, '/auth/me/delete', {
+  method: 'POST',
+  body: { confirm: 'yes' },
+});
+check('my data: deleting needs the word DELETE', badDelete.status === 400, `${badDelete.status}`);
+const hindi = new Browser(RESIDENT);
+hindi.jar.set('amigo_lang', 'hi');
+const hiPage = await hindi.fetch('/login');
+check(
+  'language: the Hindi cookie makes the sign-in page open in Hindi',
+  hiPage.status === 200 && hiPage.text.includes('lang="hi"') && hiPage.text.includes('मोबाइल नंबर'),
+  `${hiPage.status}`,
+);
+const enPage = await new Browser(RESIDENT).fetch('/login');
+check(
+  'language: with no cookie the page stays in English',
+  enPage.text.includes('lang="en"') && !enPage.text.includes('मोबाइल नंबर'),
+);
+
 // ---------------------------------------------------------------- logout & revocation
 const staleRt = resident.jar.get('amigo_resident_rt');
 const out = await resident.fetch('/api/auth/logout', { method: 'POST', body: {} });

@@ -5,8 +5,11 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   {
     ignores: [
+      '**/.storage/**',
       '**/dist/**',
       '**/.next/**',
+      '**/.cloudflare/**',
+      '**/.vinext/**',
       '**/node_modules/**',
       '**/generated/**',
       '**/.pgdata/**',

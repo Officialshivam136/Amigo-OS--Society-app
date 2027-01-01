@@ -6,6 +6,7 @@ import { Button, Notice, Spinner } from '@amigo/ui';
 import { ApiError, api } from '@amigo/web-core/client';
 import { formatDateTime, useActiveMembership } from '@amigo/web-core/complaints';
 import { NeighbourStatusBadge, type NeighbourCaseListItem } from '@amigo/web-core/neighbour';
+import { useT } from '@amigo/web-core/i18n';
 
 const TABS = [
   { key: 'open', label: 'Open' },
@@ -15,6 +16,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]['key'];
 
 export function NeighbourList() {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const [tab, setTab] = useState<Tab>('open');
   const [items, setItems] = useState<NeighbourCaseListItem[]>([]);
@@ -56,9 +58,11 @@ export function NeighbourList() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Neighbour complaint</h1>
+        <h1>{t('Neighbour complaint')}</h1>
         <Notice tone="info">
-          You can raise a private concern once your society office approves your request to join.
+          {t(
+            'You can raise a private concern once your society office approves your request to join.',
+          )}
         </Notice>
       </div>
     );
@@ -67,27 +71,28 @@ export function NeighbourList() {
   return (
     <div className="page stack">
       <div className="row between">
-        <h1>My private cases</h1>
+        <h1>{t('My private cases')}</h1>
         <Link className="btn small" href="/neighbour/new">
-          New
+          {t('New')}
         </Link>
       </div>
       <p className="muted">
-        Only you and the society’s authorised case handlers can see these. Your neighbour is never
-        told who complained.
+        {t(
+          'Only you and the society’s authorised case handlers can see these. Your neighbour is never told who complained.',
+        )}
       </p>
-      <div className="chips" role="tablist" aria-label="Filter by status">
-        {TABS.map((t) => (
+      <div className="chips" role="tablist" aria-label={t('Filter by status')}>
+        {TABS.map((tb) => (
           <button
-            key={t.key}
+            key={tb.key}
             type="button"
             role="tab"
             className="chip"
-            aria-pressed={tab === t.key}
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
+            aria-pressed={tab === tb.key}
+            aria-selected={tab === tb.key}
+            onClick={() => setTab(tb.key)}
           >
-            {t.label}
+            {t(tb.label)}
           </button>
         ))}
       </div>
@@ -95,7 +100,7 @@ export function NeighbourList() {
         <Notice tone="error">
           {error}{' '}
           <Button variant="link" onClick={() => load()}>
-            Try again
+            {t('Try again')}
           </Button>
         </Notice>
       )}
@@ -120,7 +125,9 @@ export function NeighbourList() {
                 </span>
               </span>
               <span className="row-sub">
-                <span className="muted">Raised {formatDateTime(c.created_at)}</span>
+                <span className="muted">
+                  {t('Raised {when}', { when: formatDateTime(c.created_at) })}
+                </span>
                 <span className="grow" />
                 <span className="row-ref">{c.case_number}</span>
               </span>
@@ -131,7 +138,7 @@ export function NeighbourList() {
       {loading && <Spinner />}
       {!loading && cursor && (
         <Button variant="secondary" block onClick={() => load(cursor)}>
-          Show more
+          {t('Show more')}
         </Button>
       )}
     </div>

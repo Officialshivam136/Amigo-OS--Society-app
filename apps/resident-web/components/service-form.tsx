@@ -9,6 +9,7 @@ import { SuccessMark } from '@amigo/web-core/graphics';
 import { ApiError, api, useApi } from '@amigo/web-core/client';
 import { UploadPicker, useActiveMembership, useUploads } from '@amigo/web-core/complaints';
 import { Stars, type ProviderCard, type ServiceCategory } from '@amigo/web-core/services';
+import { useT } from '@amigo/web-core/i18n';
 
 interface Created {
   id: string;
@@ -21,6 +22,7 @@ const todayLocal = () => {
 };
 
 export function ServiceForm({ initialCategory }: { initialCategory: string }) {
+  const t = useT();
   const router = useRouter();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const uploads = useUploads(societyId);
@@ -65,12 +67,12 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Book a service</h1>
+        <h1>{t('Book a service')}</h1>
         <Notice tone="info">
-          You can book a service once your society office approves your request to join.
+          {t('You can book a service once your society office approves your request to join.')}
         </Notice>
         <Link className="btn secondary block" href="/">
-          Back
+          {t('Back')}
         </Link>
       </div>
     );
@@ -116,8 +118,8 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
       <div className="page stack">
         <SuccessMark />
         <Notice tone="ok">
-          <strong>Your request was sent.</strong>
-          <div>Reference: {done.booking_number}</div>
+          <strong>{t('Your request was sent.')}</strong>
+          <div>{t('Reference: {number}', { number: done.booking_number })}</div>
           <div>
             {providerId
               ? 'The provider will confirm and send you a quotation to approve.'
@@ -125,10 +127,10 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
           </div>
         </Notice>
         <Button block onClick={() => router.push(`/services/${done.id}`)}>
-          View my booking
+          {t('View my booking')}
         </Button>
         <Link className="btn secondary block" href="/services">
-          Back to services
+          {t('Back to services')}
         </Link>
       </div>
     );
@@ -137,15 +139,15 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
   return (
     <form className="page stack" onSubmit={submit} noValidate>
       <div>
-        <h1>Book a service</h1>
+        <h1>{t('Book a service')}</h1>
         <p className="muted">
-          You will see the price in a quotation and approve it before any work starts.
+          {t('You will see the price in a quotation and approve it before any work starts.')}
         </p>
       </div>
 
-      <Field label="What kind of service?">
+      <Field label={t('What kind of service?')}>
         <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-          <option value="">Choose one</option>
+          <option value="">{t('Choose one')}</option>
           {(categories.data ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -154,7 +156,7 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
         </Select>
       </Field>
 
-      <Field label="What needs doing?" hint="(describe the problem)">
+      <Field label={t('What needs doing?')} hint={t('(describe the problem)')}>
         <textarea
           className="input"
           rows={4}
@@ -165,7 +167,7 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
       </Field>
 
       <div className="row">
-        <Field label="Preferred date" hint="(optional)">
+        <Field label={t('Preferred date')} hint={t('(optional)')}>
           <TextInput
             type="date"
             min={todayLocal()}
@@ -173,9 +175,9 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
             onChange={(e) => setDate(e.target.value)}
           />
         </Field>
-        <Field label="Time" hint="(optional)">
+        <Field label={t('Time')} hint={t('(optional)')}>
           <Select value={window} onChange={(e) => setWindow(e.target.value)}>
-            <option value="">Any time</option>
+            <option value="">{t('Any time')}</option>
             {TIME_WINDOWS.map((w) => (
               <option key={w} value={w}>
                 {w.replace('-', ' to ')}
@@ -186,15 +188,15 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
       </div>
 
       <Field
-        label="Anything the provider should know?"
-        hint="(optional, e.g. a pet, gate code goes through security)"
+        label={t('Anything the provider should know?')}
+        hint={t('(optional, e.g. a pet, gate code goes through security)')}
       >
         <TextInput value={access} maxLength={500} onChange={(e) => setAccess(e.target.value)} />
       </Field>
 
       {categoryId && (
         <Card className="stack">
-          <h2>Who should do it?</h2>
+          <h2>{t('Who should do it?')}</h2>
           <label className="check">
             <input
               type="radio"
@@ -202,7 +204,7 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
               checked={providerId === ''}
               onChange={() => setProviderId('')}
             />{' '}
-            Let the society office choose
+            {t('Let the society office choose')}
           </label>
           {providers.map((p) => (
             <label key={p.id} className="check" style={{ opacity: p.is_available ? 1 : 0.6 }}>
@@ -217,7 +219,8 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
               <span className="muted">
                 {' '}
                 · <Stars value={p.rating_average} />
-                {p.rating_count > 0 ? ` (${p.rating_count})` : ''} · {p.jobs_completed} jobs done
+                {p.rating_count > 0 ? ` (${p.rating_count})` : ''} ·{' '}
+                {t('{n} jobs done', { n: p.jobs_completed })}
                 {p.coverage_note ? ` · ${p.coverage_note}` : ''}
                 {!p.is_available
                   ? ` · not taking jobs${p.availability_note ? `: ${p.availability_note}` : ''}`
@@ -227,14 +230,14 @@ export function ServiceForm({ initialCategory }: { initialCategory: string }) {
           ))}
           {providers.length === 0 && (
             <p className="muted">
-              No approved providers for this service yet. The office will arrange one.
+              {t('No approved providers for this service yet. The office will arrange one.')}
             </p>
           )}
         </Card>
       )}
 
       <Card>
-        <h2>Photos</h2>
+        <h2>{t('Photos')}</h2>
         <UploadPicker uploads={uploads} />
       </Card>
 

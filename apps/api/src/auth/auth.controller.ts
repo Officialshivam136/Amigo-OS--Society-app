@@ -1,10 +1,17 @@
-import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth, Meta, Public } from '../common/decorators';
 import type { AuthContext, RequestMeta } from '../common/types';
 import { SocietiesService } from '../societies/societies.service';
 import { DatabaseService } from '../database/database.service';
-import { OtpRequestDto, OtpVerifyDto, RefreshDto, UpdateProfileDto } from './auth.dto';
+import {
+  DeleteAccountDto,
+  OtpRequestDto,
+  OtpVerifyDto,
+  RefreshDto,
+  UpdateProfileDto,
+} from './auth.dto';
+import { AccountDataService } from './account-data.service';
 import { OtpService } from './otp.service';
 import { TokenService } from './token.service';
 import { writeAudit } from '../audit/audit';
@@ -17,6 +24,7 @@ export class AuthController {
     private readonly tokens: TokenService,
     private readonly societies: SocietiesService,
     private readonly db: DatabaseService,
+    private readonly accountData: AccountDataService,
   ) {}
 
   /** The public demo numbers and their shared code, for the login pages. { enabled: false } when there is no demo. */
@@ -102,5 +110,23 @@ export class AuthController {
       tx.user.update({ where: { id: auth.userId }, data: { name: dto.name.trim() } }),
     );
     return { id: user.id, name: user.name };
+  }
+
+  @ApiBearerAuth()
+  @Get('me/export')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Download a copy of everything held about the signed-in person' })
+  exportMine(@Auth() auth: AuthContext) {
+    return this.accountData.export(auth.userId);
+  }
+
+  @ApiBearerAuth()
+  @Post('me/delete')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: "Delete the signed-in person's account (removes who they are; irreversible)",
+  })
+  deleteMine(@Auth() auth: AuthContext, @Body() _dto: DeleteAccountDto, @Meta() meta: RequestMeta) {
+    return this.accountData.deleteAccount(auth, meta);
   }
 }

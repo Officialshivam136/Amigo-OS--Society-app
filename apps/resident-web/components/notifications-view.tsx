@@ -3,8 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { Notice, Spinner } from '@amigo/ui';
 import { NotificationsList, useActiveMembership } from '@amigo/web-core/complaints';
+import { useT } from '@amigo/web-core/i18n';
 
 export function NotificationsView() {
+  const t = useT();
   const router = useRouter();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   if (me.loading)
@@ -15,7 +17,7 @@ export function NotificationsView() {
     );
   return (
     <div className="page stack">
-      <h1>Alerts</h1>
+      <h1>{t('Alerts')}</h1>
       {societyId ? (
         <NotificationsList
           societyId={societyId}
@@ -37,7 +39,7 @@ export function NotificationsView() {
           }
         />
       ) : (
-        <Notice tone="info">You will see updates about your requests here.</Notice>
+        <Notice tone="info">{t('You will see updates about your requests here.')}</Notice>
       )}
     </div>
   );

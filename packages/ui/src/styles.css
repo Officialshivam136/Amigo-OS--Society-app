@@ -391,6 +391,16 @@ textarea.input {
   border-color: var(--brand);
   color: var(--brand-dark);
 }
+.lang-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 4px;
+}
+.lang-switch .chip {
+  min-height: 44px;
+}
 .list {
   list-style: none;
   margin: 0;

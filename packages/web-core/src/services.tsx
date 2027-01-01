@@ -10,6 +10,7 @@ import {
 import { Badge, Button, Field, Notice, Spinner } from '@amigo/ui';
 import { ApiError, api } from './client';
 import { formatDateTime } from './complaints';
+import { useT } from './i18n';
 
 // Shapes of the home-service API responses, shared by the resident, admin and provider apps.
 
@@ -170,9 +171,11 @@ export function BookingStatusBadge({
   staff?: boolean;
   provider?: boolean;
 }) {
-  if (provider && status === 'ASSIGNED') return <Badge tone="warn">New job, please reply</Badge>;
+  const t = useT();
+  if (provider && status === 'ASSIGNED')
+    return <Badge tone="warn">{t('New job, please reply')}</Badge>;
   const labels = staff || provider ? BOOKING_STAFF_STATUS_LABEL : BOOKING_STATUS_LABEL;
-  return <Badge tone={TONE[status]}>{labels[status]}</Badge>;
+  return <Badge tone={TONE[status]}>{t(labels[status])}</Badge>;
 }
 
 export const bookingStatusLabels = (staff: boolean) =>
@@ -194,7 +197,8 @@ export function parseRupees(text: string): number | null {
 }
 
 export function Stars({ value }: { value: number | null }) {
-  if (value === null) return <span className="muted">No ratings yet</span>;
+  const t = useT();
+  if (value === null) return <span className="muted">{t('No ratings yet')}</span>;
   return (
     <span aria-label={`${value} out of 5`}>
       {'★'.repeat(Math.round(value))}
@@ -210,8 +214,9 @@ export function RatingPicker({
   value: number;
   onChange: (n: number) => void;
 }) {
+  const t = useT();
   return (
-    <div className="priority-group" role="group" aria-label="Rating">
+    <div className="priority-group" role="group" aria-label={t('Rating')}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button key={n} type="button" aria-pressed={value === n} onClick={() => onChange(n)}>
           {n} ★
@@ -232,33 +237,34 @@ const Q_STATUS: Record<QuotationView['status'], string> = {
 
 /** Every quotation ever sent for this job, newest first. The approved one is marked. Amounts are exact. */
 export function QuotationList({ quotations }: { quotations: QuotationView[] }) {
-  if (!quotations.length) return <p className="muted">No quotation yet.</p>;
+  const t = useT();
+  if (!quotations.length) return <p className="muted">{t('No quotation yet.')}</p>;
   return (
-    <ul className="list" aria-label="Quotations">
+    <ul className="list" aria-label={t('Quotations')}>
       {[...quotations].reverse().map((q) => (
         <li key={q.id} className="list-item static">
           <div className="row between">
             <strong>
-              Quotation {q.version} · {formatRupees(q.total_paise)}
+              {t('Quotation {n}', { n: q.version })} · {formatRupees(q.total_paise)}
             </strong>
             <Badge tone={q.status === 'APPROVED' ? 'ok' : q.status === 'REJECTED' ? 'bad' : 'warn'}>
-              {q.is_current ? 'Approved price' : Q_STATUS[q.status]}
+              {q.is_current ? t('Approved price') : t(Q_STATUS[q.status])}
             </Badge>
           </div>
           <dl className="kv">
-            <dt>Labour</dt>
+            <dt>{t('Labour')}</dt>
             <dd>{formatRupees(q.labour_paise)}</dd>
-            <dt>Material</dt>
+            <dt>{t('Material')}</dt>
             <dd>{formatRupees(q.material_paise)}</dd>
-            <dt>Tax</dt>
+            <dt>{t('Tax')}</dt>
             <dd>{formatRupees(q.tax_paise)}</dd>
-            <dt>Total</dt>
+            <dt>{t('Total')}</dt>
             <dd>
               <strong>{formatRupees(q.total_paise)}</strong>
             </dd>
             {q.status === 'SUBMITTED' && (
               <>
-                <dt>Valid until</dt>
+                <dt>{t('Valid until')}</dt>
                 <dd>
                   {formatDateTime(q.valid_until)}
                   {q.expired ? ' (expired)' : ''}
@@ -293,6 +299,7 @@ export function ReasonAction({
   run: (reason: string) => Promise<unknown>;
   children?: ReactNode;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -338,7 +345,7 @@ export function ReasonAction({
           {busy ? <Spinner /> : confirmLabel}
         </Button>
         <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-          Not now
+          {t('Not now')}
         </Button>
       </div>
     </form>
@@ -377,6 +384,7 @@ export function BookingMessages({
   booking: BookingDetail;
   onSent: () => void;
 }) {
+  const t = useT();
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -400,9 +408,9 @@ export function BookingMessages({
   return (
     <div className="stack">
       {booking.messages.length === 0 ? (
-        <p className="muted">No messages yet.</p>
+        <p className="muted">{t('No messages yet.')}</p>
       ) : (
-        <ul className="comments" aria-label="Messages">
+        <ul className="comments" aria-label={t('Messages')}>
           {booking.messages.map((m) => (
             <li key={m.id} className={m.mine ? 'mine' : undefined}>
               <div className="muted">
@@ -419,8 +427,8 @@ export function BookingMessages({
             className="input"
             rows={2}
             maxLength={1000}
-            aria-label="Message"
-            placeholder="Ask a question or add a detail"
+            aria-label={t('Message')}
+            placeholder={t('Ask a question or add a detail')}
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />

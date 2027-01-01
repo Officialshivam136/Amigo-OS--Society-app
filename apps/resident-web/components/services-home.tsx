@@ -11,6 +11,7 @@ import {
   type BookingListItem,
   type ServiceCategory,
 } from '@amigo/web-core/services';
+import { useT } from '@amigo/web-core/i18n';
 
 const TABS = [
   { key: 'active', label: 'Active' },
@@ -20,6 +21,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]['key'];
 
 export function ServicesHome() {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const categories = useApi(
     () =>
@@ -68,9 +70,9 @@ export function ServicesHome() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Home services</h1>
+        <h1>{t('Home services')}</h1>
         <Notice tone="info">
-          You can book a service once your society office approves your request to join.
+          {t('You can book a service once your society office approves your request to join.')}
         </Notice>
       </div>
     );
@@ -79,12 +81,12 @@ export function ServicesHome() {
   return (
     <div className="page stack">
       <div>
-        <h1>Home services</h1>
-        <p className="muted">Plumbers, electricians and more, approved by your society.</p>
+        <h1>{t('Home services')}</h1>
+        <p className="muted">{t('Plumbers, electricians and more, approved by your society.')}</p>
       </div>
 
-      <section className="stack" aria-label="Book a service">
-        <h2>What do you need?</h2>
+      <section className="stack" aria-label={t('Book a service')}>
+        <h2>{t('What do you need?')}</h2>
         {categories.loading && <Spinner />}
         {categories.error && <Notice tone="error">{categories.error.message}</Notice>}
         <div className="service-grid">
@@ -99,20 +101,20 @@ export function ServicesHome() {
         </div>
       </section>
 
-      <section className="stack" aria-label="My bookings">
-        <h2>My bookings</h2>
-        <div className="chips" role="tablist" aria-label="Filter">
-          {TABS.map((t) => (
+      <section className="stack" aria-label={t('My bookings')}>
+        <h2>{t('My bookings')}</h2>
+        <div className="chips" role="tablist" aria-label={t('Filter')}>
+          {TABS.map((tb) => (
             <button
-              key={t.key}
+              key={tb.key}
               type="button"
               role="tab"
               className="chip"
-              aria-pressed={tab === t.key}
-              aria-selected={tab === t.key}
-              onClick={() => setTab(t.key)}
+              aria-pressed={tab === tb.key}
+              aria-selected={tab === tb.key}
+              onClick={() => setTab(tb.key)}
             >
-              {t.label}
+              {t(tb.label)}
             </button>
           ))}
         </div>
@@ -120,7 +122,7 @@ export function ServicesHome() {
           <Notice tone="error">
             {error}{' '}
             <Button variant="link" onClick={() => load()}>
-              Try again
+              {t('Try again')}
             </Button>
           </Notice>
         )}
@@ -149,7 +151,9 @@ export function ServicesHome() {
                   )}
                 </span>
                 <span className="row-sub">
-                  <span className="muted">Booked {formatDateTime(b.created_at)}</span>
+                  <span className="muted">
+                    {t('Booked {when}', { when: formatDateTime(b.created_at) })}
+                  </span>
                   <span className="grow" />
                   <span className="row-ref">{b.booking_number}</span>
                 </span>
@@ -160,7 +164,7 @@ export function ServicesHome() {
         {loading && <Spinner />}
         {!loading && cursor && (
           <Button variant="secondary" block onClick={() => load(cursor)}>
-            Show more
+            {t('Show more')}
           </Button>
         )}
       </section>

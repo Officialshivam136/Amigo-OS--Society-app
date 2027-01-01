@@ -1,6 +1,8 @@
 node_modules
 dist
 .next
+**/.cloudflare/**
+**/.vinext/**
 pnpm-lock.yaml
 packages/db/prisma/migrations
 *.md

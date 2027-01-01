@@ -26,6 +26,8 @@ enum SocietyStatus {
 enum UserStatus {
   ACTIVE
   DISABLED
+  /// Asked for deletion: identifiers removed, kept only so society records still point somewhere.
+  DELETED
 }
 
 enum MembershipRole {

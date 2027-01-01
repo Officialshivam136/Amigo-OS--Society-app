@@ -23,8 +23,10 @@ import {
   type BookingDetail,
 } from '@amigo/web-core/services';
 import { BackLink } from '@amigo/web-core/screens';
+import { useT } from '@amigo/web-core/i18n';
 
 export function BookingDetailView({ id }: { id: string }) {
+  const t = useT();
   const { me, societyId } = useActiveMembership(['RESIDENT']);
   const detail = useApi(
     () =>
@@ -50,7 +52,7 @@ export function BookingDetailView({ id }: { id: string }) {
           {detail.error.status === 404 ? 'We could not find that booking.' : detail.error.message}
         </Notice>
         <Link className="btn secondary block" href="/services">
-          Back to services
+          {t('Back to services')}
         </Link>
       </div>
     );
@@ -63,14 +65,16 @@ export function BookingDetailView({ id }: { id: string }) {
 
   return (
     <div className="page stack">
-      <BackLink href="/services">Home services</BackLink>
+      <BackLink href="/services">{t('Home services')}</BackLink>
       <div>
         <h1>{b.category}</h1>
         <div className="meta">
           <BookingStatusBadge status={b.status} />
           <span className="muted">{b.booking_number}</span>
           {b.approved_total_paise !== null && (
-            <span className="muted">Agreed price {formatRupees(b.approved_total_paise)}</span>
+            <span className="muted">
+              {t('Agreed price {amount}', { amount: formatRupees(b.approved_total_paise) })}
+            </span>
           )}
         </div>
       </div>
@@ -79,19 +83,23 @@ export function BookingDetailView({ id }: { id: string }) {
 
       {b.status === 'REQUESTED' && (
         <Notice tone="info">
-          The society office is choosing an approved provider for you. You will get an alert when
-          one is assigned.
+          {t(
+            'The society office is choosing an approved provider for you. You will get an alert when one is assigned.',
+          )}
         </Notice>
       )}
       {b.status === 'ASSIGNED' && (
         <Notice tone="info">
-          Waiting for {b.provider?.business_name ?? 'the provider'} to accept your request.
+          {t('Waiting for {name} to accept your request.', {
+            name: b.provider?.business_name ?? t('the provider'),
+          })}
         </Notice>
       )}
       {b.status === 'ACCEPTED' && (
         <Notice tone="info">
-          {b.provider?.business_name} accepted. They will send you a price to approve before any
-          work starts.
+          {t('{name} accepted. They will send you a price to approve before any work starts.', {
+            name: b.provider?.business_name ?? '',
+          })}
         </Notice>
       )}
 
@@ -99,13 +107,15 @@ export function BookingDetailView({ id }: { id: string }) {
         <Card className="stack">
           <h2>{b.approved_quotation_id ? 'The price was revised' : 'Quotation to approve'}</h2>
           <p>
-            <strong>{formatRupees(pending.total_paise)}</strong> from {b.provider?.business_name}
+            <strong>{formatRupees(pending.total_paise)}</strong>{' '}
+            {t('from {name}', { name: b.provider?.business_name ?? '' })}
             {pending.expired ? '. This quotation has expired: ask for a new one.' : '.'}
           </p>
           {b.approved_quotation_id && (
             <p className="muted">
-              Until you approve it, the earlier agreed price of{' '}
-              {formatRupees(b.approved_total_paise ?? 0)} still stands.
+              {t('Until you approve it, the earlier agreed price of {amount} still stands.', {
+                amount: formatRupees(b.approved_total_paise ?? 0),
+              })}
             </p>
           )}
           <div className="row">
@@ -123,7 +133,7 @@ export function BookingDetailView({ id }: { id: string }) {
             )}
             {a.can_reject_quotation && (
               <ReasonAction
-                label="Decline"
+                label={t('Decline')}
                 prompt="Why are you declining? (optional)"
                 confirmLabel="Decline quotation"
                 optional
@@ -144,10 +154,11 @@ export function BookingDetailView({ id }: { id: string }) {
 
       {b.status === 'COMPLETED' && (
         <Card className="stack">
-          <h2>Is the work done?</h2>
+          <h2>{t('Is the work done?')}</h2>
           {b.completion_notes && (
             <p>
-              <strong>{b.provider?.business_name} says:</strong> {b.completion_notes}
+              <strong>{t('{name} says:', { name: b.provider?.business_name ?? '' })}</strong>{' '}
+              {b.completion_notes}
             </p>
           )}
           <div className="row">
@@ -161,7 +172,7 @@ export function BookingDetailView({ id }: { id: string }) {
             )}
             {a.can_dispute && (
               <ReasonAction
-                label="There is a problem"
+                label={t('There is a problem')}
                 prompt="What is wrong?"
                 confirmLabel="Report the problem"
                 run={(reason) =>
@@ -174,16 +185,17 @@ export function BookingDetailView({ id }: { id: string }) {
       )}
       {b.status === 'DISPUTED' && (
         <Notice tone="warn">
-          You reported a problem. The society office is looking into it and will decide what happens
-          next.
+          {t(
+            'You reported a problem. The society office is looking into it and will decide what happens next.',
+          )}
         </Notice>
       )}
 
       {a.can_rate && (
         <Card className="stack">
-          <h2>How was {b.provider?.business_name}?</h2>
+          <h2>{t('How was {name}?', { name: b.provider?.business_name ?? '' })}</h2>
           <RatingPicker value={rating} onChange={setRating} />
-          <Field label="Anything to add?" hint="(optional)">
+          <Field label={t('Anything to add?')} hint={t('(optional)')}>
             <textarea
               className="input"
               rows={2}
@@ -210,18 +222,18 @@ export function BookingDetailView({ id }: { id: string }) {
       )}
       {b.feedback && (
         <Notice tone="ok">
-          You rated this {b.feedback.rating} out of 5
+          {t('You rated this {n} out of 5', { n: b.feedback.rating })}
           {b.feedback.comment ? `: “${b.feedback.comment}”` : '.'}
         </Notice>
       )}
 
       <Card className="stack">
-        <h2>Details</h2>
+        <h2>{t('Details')}</h2>
         <p>{b.description}</p>
         <dl className="kv">
           {b.provider && (
             <>
-              <dt>Provider</dt>
+              <dt>{t('Provider')}</dt>
               <dd>
                 {b.provider.business_name} ({b.provider.contact_name})
               </dd>
@@ -229,7 +241,7 @@ export function BookingDetailView({ id }: { id: string }) {
           )}
           {b.contact.provider_mobile && (
             <>
-              <dt>Phone</dt>
+              <dt>{t('Phone')}</dt>
               <dd>
                 <a href={`tel:${b.contact.provider_mobile}`}>{b.contact.provider_mobile}</a>
               </dd>
@@ -237,7 +249,7 @@ export function BookingDetailView({ id }: { id: string }) {
           )}
           {b.preferred_date && (
             <>
-              <dt>Preferred</dt>
+              <dt>{t('Preferred')}</dt>
               <dd>
                 {b.preferred_date}
                 {b.preferred_window ? `, ${b.preferred_window.replace('-', ' to ')}` : ''}
@@ -246,11 +258,11 @@ export function BookingDetailView({ id }: { id: string }) {
           )}
           {b.access_instructions && (
             <>
-              <dt>Notes for provider</dt>
+              <dt>{t('Notes for provider')}</dt>
               <dd>{b.access_instructions}</dd>
             </>
           )}
-          <dt>Requested</dt>
+          <dt>{t('Requested')}</dt>
           <dd>{formatDateTime(b.created_at)}</dd>
         </dl>
         <AttachmentGallery
@@ -260,7 +272,7 @@ export function BookingDetailView({ id }: { id: string }) {
         />
         {a.can_add_attachments && (
           <details>
-            <summary>Add more photos</summary>
+            <summary>{t('Add more photos')}</summary>
             <div style={{ marginTop: 8 }}>
               <AddEvidence
                 societyId={societyId}
@@ -275,24 +287,24 @@ export function BookingDetailView({ id }: { id: string }) {
 
       {b.quotations.length > 0 && (
         <Card className="stack">
-          <h2>Quotations</h2>
+          <h2>{t('Quotations')}</h2>
           <QuotationList quotations={b.quotations} />
         </Card>
       )}
 
       <Card className="stack">
-        <h2>Messages</h2>
+        <h2>{t('Messages')}</h2>
         <BookingMessages societyId={societyId} booking={b} onSent={() => void detail.reload()} />
       </Card>
 
       <Card className="stack">
-        <h2>Progress</h2>
+        <h2>{t('Progress')}</h2>
         <Timeline history={b.history} labels={BOOKING_STATUS_LABEL} />
       </Card>
 
       {a.can_cancel && (
         <ReasonAction
-          label="Cancel this booking"
+          label={t('Cancel this booking')}
           prompt="Why are you cancelling?"
           confirmLabel="Cancel booking"
           danger

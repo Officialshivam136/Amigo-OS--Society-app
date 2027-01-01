@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useActiveMembership, useUnreadCount } from '@amigo/web-core/complaints';
 import { Icon, type IconName } from '@amigo/ui';
+import { useT } from '@amigo/web-core/i18n';
 
 const ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: '/', label: 'Jobs', icon: 'wrench' },
@@ -13,12 +14,13 @@ const ITEMS: { href: string; label: string; icon: IconName }[] = [
 
 /** Bottom navigation, shown once the person is an active provider of a society. */
 export function ProviderNav() {
+  const t = useT();
   const path = usePathname();
   const { societyId } = useActiveMembership(['PROVIDER']);
   const unread = useUnreadCount(societyId);
   if (!societyId) return null;
   return (
-    <nav className="bottom-nav" aria-label="Main">
+    <nav className="bottom-nav" aria-label={t('Main')}>
       <div>
         {ITEMS.map((i) => {
           const current =
@@ -28,9 +30,9 @@ export function ProviderNav() {
               <span className="nav-icon">
                 <Icon name={i.icon} />
               </span>
-              <span>{i.label}</span>
+              <span>{t(i.label)}</span>
               {i.href === '/notifications' && unread.count > 0 && (
-                <span className="dot" aria-label={`${unread.count} unread`}>
+                <span className="dot" aria-label={t('{n} unread', { n: unread.count })}>
                   {unread.count > 9 ? '9+' : unread.count}
                 </span>
               )}

@@ -13,6 +13,7 @@ import {
   useActiveMembership,
   useUploads,
 } from '@amigo/web-core/complaints';
+import { useT } from '@amigo/web-core/i18n';
 
 const PRIORITIES: { value: ComplaintPriority; label: string }[] = [
   { value: 'NORMAL', label: 'Normal' },
@@ -31,6 +32,7 @@ interface Created {
 }
 
 export function ReportForm() {
+  const t = useT();
   const router = useRouter();
   const { me, societyId, current } = useActiveMembership(['RESIDENT']);
   const categories = useApi(
@@ -68,24 +70,41 @@ export function ReportForm() {
   if (!societyId) {
     return (
       <div className="page stack">
-        <h1>Report a problem</h1>
+        <h1>{t('Report a problem')}</h1>
         <Notice tone="info">
-          You can report problems once your society office approves your request to join.
+          {t('You can report problems once your society office approves your request to join.')}
         </Notice>
         <Link className="btn secondary block" href="/">
-          Back
+          {t('Back')}
         </Link>
       </div>
     );
   }
 
   const locationValue = location || (hasFlat ? 'INSIDE_FLAT' : 'COMMON_AREA');
-  const valid =
-    categoryId && title.trim().length >= 3 && description.trim().length >= 5 && !uploads.busy;
+  const titleTooShort = title.trim().length < 3;
+  const descriptionTooShort = description.trim().length < 5;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!valid || busy) return;
+    if (busy || uploads.busy) return;
+    const issue = !categoryId
+      ? { field: 'report-category', message: 'Choose a category before sending your report.' }
+      : titleTooShort
+        ? { field: 'report-title', message: 'Enter a title with at least 3 characters.' }
+        : descriptionTooShort
+          ? {
+              field: 'report-description',
+              message: 'Describe the problem in at least 5 characters.',
+            }
+          : null;
+    if (issue) {
+      setError(t(issue.message));
+      const field = e.currentTarget.querySelector<HTMLElement>(`#${issue.field}`);
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: 'center' });
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -120,16 +139,16 @@ export function ReportForm() {
       <div className="page stack">
         <SuccessMark />
         <Notice tone="ok">
-          <strong>Your report was sent.</strong>
-          <div>Reference: {done.complaint_number}</div>
-          <div>Your society office will review it and you will get an update here.</div>
+          <strong>{t('Your report was sent.')}</strong>
+          <div>{t('Reference: {number}', { number: done.complaint_number })}</div>
+          <div>{t('Your society office will review it and you will get an update here.')}</div>
         </Notice>
         {done.emergency_notice && <Notice tone="warn">{done.emergency_notice}</Notice>}
         <Button block onClick={() => router.push(`/requests/${done.id}`)}>
-          View my request
+          {t('View my request')}
         </Button>
         <Link className="btn secondary block" href="/">
-          Back to home
+          {t('Back to home')}
         </Link>
       </div>
     );
@@ -138,13 +157,22 @@ export function ReportForm() {
   return (
     <form className="page stack" onSubmit={submit} noValidate>
       <div>
-        <h1>Report a problem</h1>
-        <p className="muted">Tell us what is wrong. Photos help a lot.</p>
+        <h1>{t('Report a problem')}</h1>
+        <p className="muted">{t('Tell us what is wrong. Photos help a lot.')}</p>
       </div>
 
-      <Field label="What kind of problem is it?">
-        <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-          <option value="">Choose a category</option>
+      <Field label={t('What kind of problem is it?')}>
+        <Select
+          id="report-category"
+          value={categoryId}
+          onChange={(e) => {
+            setCategoryId(e.target.value);
+            setError(null);
+          }}
+          aria-invalid={!!error && !categoryId}
+          required
+        >
+          <option value="">{t('Choose a category')}</option>
           {(categories.data ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -153,34 +181,60 @@ export function ReportForm() {
         </Select>
       </Field>
 
-      <Field label="Short title" hint="(for example: Water leaking from ceiling)">
-        <TextInput value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+      <Field label={t('Short title')} hint={t('(for example: Water leaking from ceiling)')}>
+        <TextInput
+          id="report-title"
+          value={title}
+          minLength={3}
+          maxLength={120}
+          required
+          aria-describedby="report-title-hint"
+          aria-invalid={!!error && titleTooShort}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setError(null);
+          }}
+        />
+        <span className="hint" id="report-title-hint">
+          {t('At least 3 characters.')}
+        </span>
       </Field>
 
-      <Field label="Describe the problem">
+      <Field label={t('Describe the problem')}>
         <textarea
+          id="report-description"
           className="input"
           rows={4}
+          minLength={5}
           maxLength={2000}
+          required
+          aria-describedby="report-description-hint"
+          aria-invalid={!!error && descriptionTooShort}
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) => {
+            setDescription(e.target.value);
+            setError(null);
+          }}
         />
+        <span className="hint" id="report-description-hint">
+          {t('At least 5 characters.')}
+        </span>
       </Field>
 
-      <Field label="Where is it?">
+      <Field label={t('Where is it?')}>
         <Select value={locationValue} onChange={(e) => setLocation(e.target.value)}>
           {Object.entries(LOCATION_LABEL)
             .filter(([k]) => k !== 'INSIDE_FLAT' || hasFlat)
             .map(([k, label]) => (
               <option key={k} value={k}>
-                {label}
+                {t(label)}
               </option>
             ))}
         </Select>
       </Field>
 
       {locationValue !== 'INSIDE_FLAT' && (
-        <Field label="Which place exactly?" hint="(optional, e.g. Tower B lift 2)">
+        <Field label={t('Which place exactly?')} hint={t('(optional, e.g. Tower B lift 2)')}>
           <TextInput
             value={locationRef}
             maxLength={120}
@@ -191,9 +245,9 @@ export function ReportForm() {
 
       <div>
         <div className="field" style={{ fontWeight: 600, fontSize: '0.9rem' }}>
-          How urgent is it?
+          {t('How urgent is it?')}
         </div>
-        <div className="priority-group" role="group" aria-label="Urgency">
+        <div className="priority-group" role="group" aria-label={t('Urgency')}>
           {PRIORITIES.map((p) => (
             <button
               key={p.value}
@@ -202,7 +256,7 @@ export function ReportForm() {
               aria-pressed={priority === p.value}
               onClick={() => setPriority(p.value)}
             >
-              {p.label}
+              {t(p.label)}
             </button>
           ))}
         </div>
@@ -210,14 +264,14 @@ export function ReportForm() {
       {priority === 'URGENT' && <Notice tone="warn">{EMERGENCY_NOTICE}</Notice>}
 
       <Card>
-        <h2>Photos or a short video</h2>
+        <h2>{t('Photos or a short video')}</h2>
         <UploadPicker uploads={uploads} />
       </Card>
 
       {error && <Notice tone="error">{error}</Notice>}
       <div className="sticky-actions">
-        <Button block type="submit" disabled={!valid || busy}>
-          {busy ? <Spinner /> : uploads.busy ? 'Uploading photos…' : 'Send report'}
+        <Button block type="submit" disabled={busy || uploads.busy}>
+          {busy ? <Spinner /> : uploads.busy ? t('Uploading photos…') : t('Send report')}
         </Button>
       </div>
     </form>

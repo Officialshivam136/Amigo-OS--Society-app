@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { APP_CONFIG, type AppConfig } from '../config/env';
 import { SocietiesModule } from '../societies/societies.module';
+import { AccountDataService } from './account-data.service';
 import { AuthController } from './auth.controller';
 import { AuthGuard, RolesGuard, TenantGuard } from './guards';
 import {
@@ -21,6 +22,7 @@ import { TokenService } from './token.service';
   providers: [
     OtpService,
     TokenService,
+    AccountDataService,
     {
       provide: OTP_SENDER,
       inject: [APP_CONFIG],

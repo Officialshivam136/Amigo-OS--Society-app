@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from './i18n';
 import { NEIGHBOUR_STATUS_LABEL, type NeighbourCaseStatus } from '@amigo/shared';
 import { Badge } from '@amigo/ui';
 import type { ComplaintDetail } from './complaints';
@@ -61,7 +62,8 @@ export function NeighbourStatusBadge({
   status: NeighbourCaseStatus;
   labels?: Record<string, string>;
 }) {
-  return <Badge tone={TONE[status]}>{labels[status] ?? status}</Badge>;
+  const t = useT();
+  return <Badge tone={TONE[status]}>{t(labels[status] ?? status)}</Badge>;
 }
 
 /** Handlers see a neutral wording: the resident-facing labels are written in the second person. */
