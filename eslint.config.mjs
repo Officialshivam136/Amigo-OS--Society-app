@@ -8,6 +8,8 @@ export default tseslint.config(
       '**/.storage/**',
       '**/dist/**',
       '**/.next/**',
+      '**/.cloudflare/**',
+      '**/.vinext/**',
       '**/node_modules/**',
       '**/generated/**',
       '**/.pgdata/**',
