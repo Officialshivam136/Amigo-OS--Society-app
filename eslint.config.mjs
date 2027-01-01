@@ -5,6 +5,7 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   {
     ignores: [
+      '**/.storage/**',
       '**/dist/**',
       '**/.next/**',
       '**/node_modules/**',

@@ -1,5 +1,7 @@
 # Pilot acceptance test (UAT)
 
+Local Android evidence from 1 January 2027 is recorded in [the device-test report](android-device-test-2027-01-01.md). Demo sign-in, home-screen installation and standalone launch, real push delivery and notification navigation, screen rendering and offline fallback were checked on a physical Android phone. The checklist below remains a gate for the deployed apps and both phone platforms.
+
 Run this on the deployed apps (see `docs/DEPLOY.md`) with real phones, before the pilot society starts using Amigo.
 Use one Android phone (Chrome) and one iPhone (Safari) for the resident, a computer for the office, and any phone for
 the provider. Tick each line only when you saw the result yourself. Write down anything that differs, with a

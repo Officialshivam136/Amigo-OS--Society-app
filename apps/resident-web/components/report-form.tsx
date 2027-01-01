@@ -82,12 +82,29 @@ export function ReportForm() {
   }
 
   const locationValue = location || (hasFlat ? 'INSIDE_FLAT' : 'COMMON_AREA');
-  const valid =
-    categoryId && title.trim().length >= 3 && description.trim().length >= 5 && !uploads.busy;
+  const titleTooShort = title.trim().length < 3;
+  const descriptionTooShort = description.trim().length < 5;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!valid || busy) return;
+    if (busy || uploads.busy) return;
+    const issue = !categoryId
+      ? { field: 'report-category', message: 'Choose a category before sending your report.' }
+      : titleTooShort
+        ? { field: 'report-title', message: 'Enter a title with at least 3 characters.' }
+        : descriptionTooShort
+          ? {
+              field: 'report-description',
+              message: 'Describe the problem in at least 5 characters.',
+            }
+          : null;
+    if (issue) {
+      setError(t(issue.message));
+      const field = e.currentTarget.querySelector<HTMLElement>(`#${issue.field}`);
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: 'center' });
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -145,7 +162,16 @@ export function ReportForm() {
       </div>
 
       <Field label={t('What kind of problem is it?')}>
-        <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
+        <Select
+          id="report-category"
+          value={categoryId}
+          onChange={(e) => {
+            setCategoryId(e.target.value);
+            setError(null);
+          }}
+          aria-invalid={!!error && !categoryId}
+          required
+        >
           <option value="">{t('Choose a category')}</option>
           {(categories.data ?? []).map((c) => (
             <option key={c.id} value={c.id}>
@@ -156,17 +182,43 @@ export function ReportForm() {
       </Field>
 
       <Field label={t('Short title')} hint={t('(for example: Water leaking from ceiling)')}>
-        <TextInput value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+        <TextInput
+          id="report-title"
+          value={title}
+          minLength={3}
+          maxLength={120}
+          required
+          aria-describedby="report-title-hint"
+          aria-invalid={!!error && titleTooShort}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setError(null);
+          }}
+        />
+        <span className="hint" id="report-title-hint">
+          {t('At least 3 characters.')}
+        </span>
       </Field>
 
       <Field label={t('Describe the problem')}>
         <textarea
+          id="report-description"
           className="input"
           rows={4}
+          minLength={5}
           maxLength={2000}
+          required
+          aria-describedby="report-description-hint"
+          aria-invalid={!!error && descriptionTooShort}
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) => {
+            setDescription(e.target.value);
+            setError(null);
+          }}
         />
+        <span className="hint" id="report-description-hint">
+          {t('At least 5 characters.')}
+        </span>
       </Field>
 
       <Field label={t('Where is it?')}>
@@ -218,8 +270,8 @@ export function ReportForm() {
 
       {error && <Notice tone="error">{error}</Notice>}
       <div className="sticky-actions">
-        <Button block type="submit" disabled={!valid || busy}>
-          {busy ? <Spinner /> : uploads.busy ? 'Uploading photos…' : 'Send report'}
+        <Button block type="submit" disabled={busy || uploads.busy}>
+          {busy ? <Spinner /> : uploads.busy ? t('Uploading photos…') : t('Send report')}
         </Button>
       </div>
     </form>

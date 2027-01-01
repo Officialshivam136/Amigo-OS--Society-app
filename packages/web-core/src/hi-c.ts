@@ -1,5 +1,12 @@
 /** Hindi, part 3: sign-in pages. English text is the key. */
 export const HI_C: Record<string, string> = {
+  'At least 3 characters.': 'कम से कम 3 अक्षर लिखिए।',
+  'At least 5 characters.': 'कम से कम 5 अक्षर लिखिए।',
+  'Choose a category before sending your report.': 'रिपोर्ट भेजने से पहले एक श्रेणी चुनिए।',
+  'Enter a title with at least 3 characters.': 'शीर्षक में कम से कम 3 अक्षर लिखिए।',
+  'Describe the problem in at least 5 characters.': 'समस्या के बारे में कम से कम 5 अक्षर लिखिए।',
+  'Uploading photos…': 'फ़ोटो अपलोड हो रही हैं…',
+  'Send report': 'रिपोर्ट भेजिए',
   'Your society, on your phone.': 'आपकी सोसाइटी, आपके फ़ोन पर।',
   'See the jobs societies give you, send your price and mark work done.':
     'सोसाइटियों से मिले काम देखिए, अपनी कीमत भेजिए और काम पूरा होने पर चिह्नित कीजिए।',

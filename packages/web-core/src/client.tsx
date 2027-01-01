@@ -66,7 +66,9 @@ async function request<T>(
   const json = (await res.json().catch(() => null)) as Envelope<T> | null;
   if (!res.ok || !json?.success) {
     if (res.status === 401 && !opts.raw && typeof window !== 'undefined') {
-      window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+      window.location.assign(
+        `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+      );
     }
     throw new ApiError(
       res.status,
@@ -171,8 +173,17 @@ export interface MeResponse {
 export const useMe = () => useApi(() => api.get<MeResponse>('/auth/me'));
 
 const SOCIETY_KEY = 'amigo.societyId';
-export const getStoredSociety = () =>
-  typeof window === 'undefined' ? null : window.localStorage.getItem(SOCIETY_KEY);
+/** A notification's society takes precedence; callers validate it against active memberships. */
+export const getStoredSociety = () => {
+  if (typeof window === 'undefined') return null;
+  const linked = new URLSearchParams(window.location.search).get('society');
+  if (linked) return linked;
+  try {
+    return window.localStorage.getItem(SOCIETY_KEY);
+  } catch {
+    return null;
+  }
+};
 export const storeSociety = (id: string) => window.localStorage.setItem(SOCIETY_KEY, id);
 
 // ───────────────────────── login form ─────────────────────────

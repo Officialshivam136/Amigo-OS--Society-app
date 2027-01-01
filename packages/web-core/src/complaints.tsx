@@ -142,8 +142,9 @@ export function useActiveMembership(roles: string[]) {
     const stored = getStoredSociety();
     setSelected(entries.some((e) => e.society.id === stored) ? stored : entries[0].society.id);
   }, [entries]);
-  const current: MeResponse['memberships'][number] | undefined =
-    entries.find((e) => e.society.id === selected) ?? entries[0];
+  const current: MeResponse['memberships'][number] | undefined = entries.find(
+    (e) => e.society.id === selected,
+  );
   return {
     me,
     entries,

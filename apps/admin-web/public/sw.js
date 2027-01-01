@@ -52,7 +52,7 @@ self.addEventListener('push', (event) => {
       body: data.body || 'You have a new update',
       tag: data.notification_id, // the same alert never shows twice
       icon: '/icon-192.png',
-      data: { type: data.reference_type, id: data.reference_id },
+      data: { type: data.reference_type, id: data.reference_id, societyId: data.society_id },
     }),
   );
 });
@@ -60,7 +60,8 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const d = event.notification.data || {};
-  const url = (d.id && DEEP_LINK(d.type, d.id)) || INBOX;
+  const target = (d.id && DEEP_LINK(d.type, encodeURIComponent(d.id))) || INBOX;
+  const url = d.societyId ? target + '?society=' + encodeURIComponent(d.societyId) : target;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
       for (const w of wins) {

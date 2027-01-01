@@ -3,10 +3,12 @@ import {
   IsBoolean,
   IsDefined,
   IsIn,
+  IsNumber,
   IsOptional,
   IsString,
   IsUrl,
   Length,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { PUSH_CATEGORIES } from './push';
@@ -20,6 +22,8 @@ export class SubscriptionDto {
   // Push services are always https. Anything else is rejected so we never POST to an arbitrary address.
   @IsUrl({ protocols: ['https'], require_protocol: true, require_tld: true }) endpoint!: string;
   @IsDefined() @ValidateNested() @Type(() => KeysDto) keys!: KeysDto;
+  // PushSubscription.toJSON() includes this field (usually null in Chrome).
+  @IsOptional() @IsNumber() @Min(0) expirationTime?: number | null;
 }
 
 export class RegisterDeviceDto {

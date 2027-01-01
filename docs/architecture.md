@@ -429,7 +429,7 @@ highlights each gap; both disappear on their own once the gaps are filled.
 - Background jobs run inside each API process with no leader election. Fine for the pilot; revisit before running many instances.
   On Vercel they run only when the cron calls `/internal/jobs/run`, so phone alerts wait for the next call (daily on Hobby unless an
   external scheduler calls every few minutes).
-- Phone alerts open the complaint, parking report, private case or service booking of the **currently selected society**; a person in two societies tapping an alert from the other one lands on a not-found page.
+- Phone alerts carry the society into the destination URL in the resident, office and provider apps. Selection is validated against active memberships before fetching the record; the login redirect preserves this context. Service-worker regression tests cover new and existing windows, older payloads and inbox fallback. Physical-device delivery and navigation still need UAT.
 - Screens were checked in headless Chrome at 390px and 1280px, and through server-rendered HTML and the end-to-end script, but
   **not on a physical phone**. Installing to the home screen still needs a manual pass on Android and iPhone (`docs/UAT.md`).
 - The service workers cache only the offline page, by design: no signed-in page or API data is ever stored on the phone.
@@ -452,7 +452,7 @@ the schema depends on a version-specific feature.
   `amigo_app` user, and a real R2 or Supabase bucket with its CORS policy. Locally, the four web builds and a production-mode boot of
   the compiled API were checked (`docs/DEPLOY.md`, last section).
 - Redis is provisioned in Compose but still unused (Postgres handles rate limits and the alert queue).
-- **Phone alerts have not been received on a real device.** The sender was verified up to the network call (key handling and encryption) and the queue, retries and preferences are tested with a fake push service; delivery through a real browser push service is untested.
+- **Android phone alerts verified locally on 1 January 2027:** a real Chrome subscription registered, a local demo complaint alert arrived through Google?s push service, and tapping it opened the correct complaint with society context. The device test also found and fixed rejection of Chrome?s `expirationTime` field. See `docs/android-device-test-2027-01-01.md`. iPhone delivery and deployed-production behaviour remain unverified.
 - Concurrent auto-close vs. resident confirmation relies on the compare-and-set; the test for that race does not force the interleaving.
 - The parking screens (resident and admin) were checked only through server-rendered HTML and the end-to-end script, not visually; the 5-item bottom navigation on a 360px phone is untested by eye.
 - Two simultaneous parking assigns are tested for clean outcome (one winner or a clean reassign), but the test does not force the exact interleaving.
